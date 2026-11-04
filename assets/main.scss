@@ -7,6 +7,17 @@
   display: none !important;
 }
 
+// Post titles are getting long. Minima's 2.625em (2.25em on narrow screens)
+// is too big for them, so step it down and give wrapped lines some room.
+.post-header .post-title {
+  @include relative-font-size(2.1);
+  line-height: 1.1;
+
+  @include media-query($on-laptop) {
+    @include relative-font-size(1.8);
+  }
+}
+
 .post-content a {
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -21,6 +32,12 @@
 // the title's last line.
 .post-title-row .post-link {
   display: inline;
+  // Smaller than minima's 1.5rem so long titles take fewer lines in the list.
+  @include relative-font-size(1.3);
+
+  @include media-query($on-laptop) {
+    @include relative-font-size(1.2);
+  }
 }
 
 // Inline in the title heading so the buttons flow onto the end of its last
