@@ -55,7 +55,15 @@ SkillsWidget.init({
   // "cte" is the standards table; "csta" is the CSTA 2017/CA 2018 match-up.
   hiddenViews: [
     {view:"cte",  anchor:"wef-skills-cte"},
-    {view:"csta", anchor:"wef-skills-csta"}
+    {view:"csta", anchor:"wef-skills-csta"},
+    // MATE ROV and Ocean Decade views: no tab, reachable only by these #anchors (the same chart, with all
+    // eight tabs, is copied to learn.porttack.com/standards/mate/skills-match/).
+    {view:"mate25",      anchor:"wef-skills-mate25"},
+    {view:"mate30",      anchor:"wef-skills-mate30"},
+    {view:"ocean",       anchor:"wef-skills-ocean"},
+    {view:"ocean-mate",  anchor:"wef-skills-ocean-mate"},
+    {view:"wef30-ocean", anchor:"wef-skills-wef30-ocean"},
+    {view:"ocean-wef30", anchor:"wef-skills-ocean-wef30"}
   ]
   // Printing is WYSIWYG: whichever tab is showing prints as-is, lines and all.
 });
