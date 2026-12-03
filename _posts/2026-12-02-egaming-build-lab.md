@@ -32,6 +32,12 @@ I've been working out a way to teach teamwork inside a Minecraft-style game that
 
 This is a draft. I haven't run any of it. I'm looking for holes.
 
+For running it:
+
+- [Day 1 teacher run sheet](/build-lab-day-1/), with the rules to announce and what World Ops need
+- Printables: [spot finder](/build-lab-day-1-spots/), [creative task](/build-lab-creative-task/), [exit ticket](/build-lab-exit-ticket/)
+- [Server setup on a Mac](/build-lab-server-setup/), and [a second world for another class](/build-lab-second-world/)
+
 ## Why a game
 
 Middle schoolers will do a hard collaborative task inside a game that they'd refuse on paper. I don't have to manufacture that engagement. And soft skills need a real task more than they need a lecture. Describing an idea precisely enough that someone else can act on it, disagreeing without making it personal, taking a critique without shutting down, doing your part when nobody's watching. None of those has a worksheet.
@@ -214,7 +220,7 @@ Self-hosting removes most of the analysis rather than passing it along. There's 
 
 ## Try it this week
 
-There is a printable [Day 1 teacher run sheet](/build-lab-day-1/) for a 110-minute first session with a full class. The rest of this section is the smaller version.
+There is a printable [Day 1 teacher run sheet](/build-lab-day-1/) for a 110-minute first session with a full class, linked at the top of this post. The rest of this section is the smaller version.
 
 You don't need the twenty units or the server rack to find out whether this works. A single session covering units 4 and 5 tests the core idea in about fifty minutes, on one machine you already have.
 

@@ -241,8 +241,34 @@ Replace `NEWVERSION` with the client's version, for example `5.15.0`. The last l
 | Everything resets after a restart | The `volumes` line is wrong, so the world isn't being saved to your folder |
 | Laggy with a full class | Wired network for the server, close other apps, and see the config notes in the main post |
 
+## Roster-only access (optional)
+
+The server can refuse any name that isn't on your class list. Students still choose their own password the first time they join. This uses the `whitelist` mod from ContentDB (MIT license, works with Luanti 5.0 or newer). It loads without errors on the 5.15.0 server image. I haven't tested that a name off the list is actually refused, so check that yourself.
+
+Put your class list in a text file called `roster.txt` in `~/luanti`, one student per line, like `Eric Brown`. Then, in `~/luanti`:
+
+```
+mkdir -p data/mods
+curl -L -o /tmp/whitelist.zip https://cdn.content.luanti.org/uploads/6d94bdf87e.zip
+unzip -q /tmp/whitelist.zip -d data/mods
+docker compose stop
+echo "load_mod_whitelist = true" >> data/worlds/world/world.mt
+tr -d '\r' < roster.txt | awk 'NF>=2 {print $1 substr($NF,1,1)}' > data/worlds/world/whitelist.txt
+echo "TestS" >> data/worlds/world/whitelist.txt
+sort data/worlds/world/whitelist.txt | uniq -d
+docker compose start
+```
+
+- Each name is the first name plus the first letter of the last word, so `Eric Brown` becomes `EricB`, and `Maria De La Cruz` becomes `MariaC`. Check the file by eye.
+- The `sort | uniq -d` line prints any name that appears twice, such as two `EricB`s. Fix those by hand in the file, for example `EricB2`, and tell the students.
+- Names must be typed with the exact capital letters. One name per line, no spaces at the end.
+- Your `teacher` account always gets in. The file is re-read every time someone tries to join, so you can edit it without restarting.
+- Test: join with a name that is **not** on the list. You should see "Server access is restricted to whitelisted players only." Then join as `TestS` and set a password.
+- In class: `/whitelist add NAME` adds someone, and `/whitelist` shows the list.
+- Accounts that already exist, from earlier tests, aren't deleted. They just can't join unless their names are listed.
+
 ## What this doesn't do yet
 
-This gets a working server. It does not yet give each student a protected plot, restrict who can join, or install WorldEdit and the Lua blocks. Those are mods: download each from [ContentDB](https://content.luanti.org), unzip it into `data/mods/`, and enable it with a `load_mod_<name> = true` line in `data/worlds/world/world.mt`. The mods the plan uses are `areas`, `whitelist`, `worldedit` and `mesecons`. They are listed with their purposes in [Appendix A of the main post](/2026/12/02/egaming-build-lab.html#appendix-a-technical-setup).
+This gets a working server. It does not yet give each student a protected plot or install WorldEdit and the Lua blocks. Restricting who can join to a class list is the optional section above. Those are mods: download each from [ContentDB](https://content.luanti.org), unzip it into `data/mods/`, and enable it with a `load_mod_<name> = true` line in `data/worlds/world/world.mt`. The mods the plan uses are `areas`, `whitelist`, `worldedit` and `mesecons`. They are listed with their purposes in [Appendix A of the main post](/2026/12/02/egaming-build-lab.html#appendix-a-technical-setup).
 
 Until `areas` is installed, anyone can build anywhere, so run the first pilot with the plots spaced far apart as described in the post.
