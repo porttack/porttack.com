@@ -78,6 +78,29 @@ When it finishes, `docker compose ps` should list both `luanti` and `luanti2` as
 
 The settings are the same as the first world, with `teleport` already included for new accounts. If you changed the first world's settings and want this one to match, edit `data2/main-config/minetest.conf` and run `docker compose restart luanti2`.
 
+## Keep 3rd period out of your first world
+
+Luanti remembers the last server a Mac joined, so a Mac that was on port 30000 in an earlier period may fill in 30000 again. The surest way to stop students from joining the first world is to turn that server off while the new class is in the room. Its world is saved, so nothing is lost.
+
+Before the new class arrives (and after the earlier class has finished):
+
+```
+cd ~/luanti
+docker compose stop luanti
+docker compose ps
+```
+
+`ps` should show only `luanti2` running. Anyone who tries port 30000 gets a connection timeout. When the new class is over, turn the first world back on:
+
+```
+cd ~/luanti
+docker compose start luanti
+```
+
+Be careful with `docker compose restart` and `docker compose up -d` with no name after them, because they apply to both servers. To work on only one, name it: `docker compose restart luanti2`.
+
+Also tell students to type the port every time, and put it on the board. The slides now say to use the port from the board. A student who ends up on the wrong port sees an empty world or can't connect, and you'll know from `/status` on each server.
+
 ## 2. Set yourself up in the new world
 
 Accounts aren't shared between worlds, so do this again here. Join with the server's address and port **30001**, as `teacher`, before any student does. Pick a password. Then in the game, press `T` and type these two commands, one at a time:
