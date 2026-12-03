@@ -9,7 +9,7 @@ Student-facing print page. One ticket per sheet, on purpose, so nobody has to cu
 Eventually this belongs in learn. -->
 
 <style>
-  .et-line { border-bottom: 1px solid #333; height: 2em; margin: 0.2em 0 0.7em; }
+  .et-line { border-bottom: 1px solid #333; height: 1.8em; margin: 0.2em 0 0.5em; }
   .et-head { display: flex; flex-wrap: wrap; gap: 0.6em 2em; margin-bottom: 1em; }
   .et-rate { font-size: 1.3em; letter-spacing: 0.6em; margin: 0.4em 0 0.2em; }
   .et-rate-labels { display: flex; justify-content: space-between; max-width: 28em; font-size: 0.9em; }
@@ -49,7 +49,12 @@ Eventually this belongs in learn. -->
 <div class="et-line"></div>
 <div class="et-line"></div>
 
-**6. How much did I like this activity?** Circle one.
+**6. One thing that would have made it better:**
+
+<div class="et-line"></div>
+<div class="et-line"></div>
+
+**7. How much did I like this activity?** Circle one.
 
 <div class="et-rate">1  2  3  4  5</div>
 <div class="et-rate-labels"><span>not at all</span><span>a lot</span></div>
