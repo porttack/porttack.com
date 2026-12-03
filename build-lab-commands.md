@@ -93,6 +93,20 @@ tar czf ~/luanti-backup-$(date +%F).tgz data/worlds
 docker compose start
 ```
 
+## Classroom mod: freeze, lock, pause
+
+Install and test steps are on the [classroom mod page](/build-lab-classroom-mod/). Once installed, in the game as `teacher`:
+
+```
+/freeze
+/unfreeze
+/lock
+/unlock
+/pause
+/resume
+/classroom
+```
+
 ## Keep the Mac awake
 
 ```
