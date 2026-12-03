@@ -5,6 +5,7 @@ permalink: /build-lab-server-setup/
 ---
 
 <!-- DRAFT NOTES (delete before publishing)
+UPDATE: the first version of this page had not been played in. Mobs, night and a creative mode that only works after restart were missing and have been added. Still unverified in-game: creative_mode behavior, that mobs_spawn=false stops all hostile mobs, and time_speed=0.
 Companion to /2026/12/02/egaming-build-lab.html. Steps 1-6 were run end to end on an Apple Silicon Mac: the container starts, loads VoxeLibre
 0.92.4 on Luanti 5.15.0 and listens on UDP 30000. NOT tested: joining from a client, the pmset and firewall steps, the backup and restore
 commands, and adding mods. Docker Desktop licensing for a school district is not something I checked. -->
@@ -106,6 +107,10 @@ default_privs = interact
 enable_pvp = false
 enable_rollback_recording = true
 strict_protocol_version_checking = true
+creative_mode = true
+enable_damage = false
+mobs_spawn = false
+time_speed = 0
 EOF
 
 sed -i '' 's/^creative_mode = false/creative_mode = true/; s/^enable_damage = true/enable_damage = false/' data/worlds/world/world.mt
@@ -113,11 +118,16 @@ sed -i '' 's/^creative_mode = false/creative_mode = true/; s/^enable_damage = tr
 docker compose up -d
 ```
 
+If you have already played in the world before changing these, the mobs and clock already in it stay. For a clean start on a world with nothing in it worth keeping, run `docker compose stop`, then `rm -rf data/worlds/world`, start it once, wait 45 seconds, stop it, run the sed line again, and start.
+
 What each does:
 
 - `name = teacher` makes that account the server owner with every privilege. Change it to whatever name you'll log in with, and **join as that name first, before any student does**, so nobody else claims it.
 - `default_privs = interact` leaves out the `shout` privilege, so in-game text chat is off. Students can build but not type to each other.
 - `creative_mode = true` and `enable_damage = false` give every student every block and no mobs hurting anyone. The sed line edits the world file because those two are stored there, not in the config.
+- `creative_mode = true` and `enable_damage = false` are also set in the world file by the sed line above, and set here as a second place. VoxeLibre reads creative mode when the server starts, so changes only count after a restart and a rejoin.
+- `mobs_spawn = false` turns off naturally spawning mobs. Without it, zombies and skeletons spawn at night and can kill a player even in creative mode, because VoxeLibre applies its own damage that `enable_damage` doesn't block. Use `only_peaceful_mobs = true` instead to keep cows and remove the hostile ones.
+- `time_speed = 0` stops the day and night cycle. After your first join as `teacher`, type `/time 6000` in chat to set it to midday and it will stay there.
 - `enable_rollback_recording` logs who placed and removed blocks, which is what makes griefing traceable.
 - `disallow_empty_password` means every account has a password.
 - `strict_protocol_version_checking` rejects clients on the wrong version.
@@ -145,6 +155,18 @@ The student Macs already have Luanti installed by IT (5.15.0). If you're setting
 Open Luanti, go to the Join Game tab, and enter the server address, port `30000`, and a name and password. The first time a name connects, Luanti asks to confirm the password and creates the account. Names are first name plus last initial, as in the main post.
 
 Don't update the client Macs without updating the server to the same version first. Pushed updates from IT are the likeliest way this breaks, so ask them to tell you before they change the Luanti version.
+
+## Before class: check it as a student
+
+Do this with two Macs, one as `teacher` and one as a plain student name like `TestS`. It takes five minutes and catches what the steps above can't.
+
+1. As `teacher`, type `/time 6000` in chat. It should become midday.
+2. As `TestS`, you should have every block in your inventory, be able to fly (double-tap the jump key), and not be able to take damage. Stand still for a minute and in the dark if you can.
+3. Look around the spawn area. No animals attacking, no zombies.
+4. As `TestS`, press `T` and type something. Chat should be refused.
+5. Break a block and place one. Check the log shows it: `docker compose logs | tail`.
+
+If any of these fails, don't run the class on it yet.
 
 ## Everyday commands
 
