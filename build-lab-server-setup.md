@@ -168,6 +168,8 @@ Do this with two Macs, one as `teacher` and one as a plain student name like `Te
 
 If any of these fails, don't run the class on it yet.
 
+A second class can have its own world on the same Mac; see [a second world for another class](/build-lab-second-world/). For the first lesson itself, see the [Day 1 run sheet](/build-lab-day-1/).
+
 ## Everyday commands
 
 Run these from `~/luanti`.

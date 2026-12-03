@@ -22,6 +22,7 @@ Built from attic/egaming-soft-skills.md.pdf and attic/egaming-soft-skills-scalab
   (the PDFs use CSTA 3A numbering under a CA label), and the CA Media Arts and WHST codes have no catalog, so they are not in the widget.
   Details are in the carrier's alignment_log. The new hue (lavender) was not run through validate_palette.js.
 - Privacy/compliance section is condensed from your PDF and keeps your "not legal advice" caveat. I added no new legal claims.
+- Companion pages added 2026-12-02: /build-lab-day-1/ (printable run sheet, rules and World Ops privileges) and /build-lab-second-world/ (optional). Both are linked from here.
 - No images yet. A screenshot of the plot grid or a Blind Build gallery would help.
 -->
 
@@ -213,6 +214,8 @@ Self-hosting removes most of the analysis rather than passing it along. There's 
 
 ## Try it this week
 
+There is a printable [Day 1 teacher run sheet](/build-lab-day-1/) for a 110-minute first session with a full class. The rest of this section is the smaller version.
+
 You don't need the twenty units or the server rack to find out whether this works. A single session covering units 4 and 5 tests the core idea in about fifty minutes, on one machine you already have.
 
 **Setup (an hour the day before, no purchase):**
@@ -269,7 +272,7 @@ A plan isn't evidence. It's a better place to argue from than an empty page.
 
 ## Appendix A: Technical setup
 
-For IT, or for a capable student administrator. If you just want a server running on a Mac, start with the [step-by-step Mac setup](/build-lab-server-setup/).
+For IT, or for a capable student administrator. If you just want a server running on a Mac, start with the [step-by-step Mac setup](/build-lab-server-setup/). A second class can have its own world on the same Mac; see [a second world for another class](/build-lab-second-world/) (optional).
 
 **Hardware.** Any spare desktop with a multi-core x86 CPU, an SSD and wired Ethernet. Published guidance for a stable server is 4 GB RAM and a dual-core CPU. For 16 to 25 students, a retired desktop with 8 GB. For 25 to 50, a retired gaming PC with 8 to 16 GB and a quad-core. A second box as a cold spare with a nightly copy of the world. A Raspberry Pi 4 on an SD card won't hold 25 or more players, because the limits are single-threaded map generation and SD write speed. Load scales with map generation more than headcount, so a pre-generated, bounded world with a fixed plot grid is why 50 students on modest hardware is realistic.
 
