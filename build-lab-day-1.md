@@ -7,7 +7,7 @@ permalink: /build-lab-day-1/
 <!-- DRAFT NOTES (delete before publishing)
 Written from the conversation of 2026-12-02 and 2026-12-03 for a first run with about 50 to 60 students in 110 minutes. Nothing here has been run with students.
 - The enforcement ladder avoids taking the lab away as a punishment, to match the post's rule that the lab is never a reward or a punishment. Your call.
-- One spot per student from the class number (X = number times 20, Z set by room), on /build-lab-day-1-spots/. I assumed "student number" means the roster number.
+- One spot per student from the computer number on the Mac (X = number times 20, Z set per class group), on /build-lab-day-1-spots/. Two periods in one room need different Z values.
   I don't know what the terrain is along those coordinates at Y 150. Teleport there yourself first.
 - Everyone gets the teleport privilege so they can reach a spot in seconds. Flying alone is slow (about 4 blocks a second, as far as I can tell from the
   default settings). Teleport can also land them in rock or water. The whitelist moved out of Day 1 to the setup page, since you are doing it next week.
@@ -21,7 +21,9 @@ Written from the conversation of 2026-12-02 and 2026-12-03 for a first run with 
   }
 </style>
 
-Part of the [Build Lab plan](/2026/12/02/egaming-build-lab.html). Written for 110 minutes with a class of under 20 (and a neighbor's class of about 30 in the same world), one spot each, in pods of four, on the Luanti server from the [setup page](/build-lab-server-setup/).
+Part of the [Build Lab plan](/2026/12/02/egaming-build-lab.html). Written for 110 minutes with a class of under 20 (and a neighbor's class of about 30 in the same world), one spot each, on the Luanti server from the [setup page](/build-lab-server-setup/).
+
+Slides for the room (44 slides, with your notes under each): [Day 1 slides](/build-lab-day-1-slides/). Press N for notes, or add `?outline=1` to the address for a printable outline.
 
 The server commands in one copy-and-paste place: [commands page](/build-lab-commands/).
 
@@ -46,7 +48,7 @@ grep -n default_privs data/main-config/minetest.conf
 
 The active line should read `default_privs = interact, fly, teleport` (it's whatever you set before, plus `teleport`). If it doesn't, change it, then restart the server. Edit the line with `nano data/main-config/minetest.conf` and run `docker compose restart`. The privilege is only given to **new** accounts. Anyone who already has an account, such as `TestS`, needs it granted: `/grant TestS teleport` in chat.
 
-Then test as a student: press `T`, type `/teleport 140,150,0`, and press Enter. You should land in the air and fall to the ground. Try spots at both ends of the range.
+Then test as a student: press `T`, type `/teleport 140,150,20`, and press Enter. You should land in the air and fall to the ground. Try spots at both ends of the range.
 
 **Everything else:**
 
@@ -54,10 +56,10 @@ Then test as a student: press `T`, type `/teleport 140,150,0`, and press Enter. 
 - Server Mac plugged in, lid open, `sudo pmset -a sleep 0` set, Docker Desktop running, `docker compose ps` shows `luanti`.
 - Write down the server's address (`ipconfig getifaddr en0` on the server Mac) and the port, `30000`.
 - Put your teacher Mac on the same Wi-Fi network as the students. Join as `teacher` and type `/time 6000`.
-- Teleport to a few spots in your row, such as X 20, 200 and 400 at Z 0. If a spot sits in water, mountains or a cliff, shift your row's Z (and the neighbor's) so the row lands on better ground.
-- Agree with the teacher next door on the rows: you use Z = 0, they use Z = 100.
+- Teleport to a few spots in your row, such as X 20, 200 and 400 at Z 20. If a spot sits in water, mountains or a cliff, shift your row's Z (and the neighbor's) so the row lands on better ground.
+- Agree on Z values with every class that shares the world, and with your own other periods: each class group gets its own Z, such as 20, 40 and 80. Students on the same Macs in two periods must not share a Z.
 - Check as a student on another Mac: creative blocks, flying, chat refused.
-- Every student needs a class number. Students 1 to 4 are one pod, 5 to 8 the next, and so on, because neighbors by number are neighbors in the game. Write the numbers on your roster before class.
+- Every Mac needs a visible number (tape or a label). Neighbors by computer number are neighbors in the game, so students near each other in the room are near each other in the world. Write the computer number next to each student's name before class.
 - Pick three or four World Ops (see below).
 - Print the pages above.
 - Ask IT to set `enable_sound = false` on the student Macs, or plan to say "mute your Mac" out loud.
@@ -68,7 +70,7 @@ Then test as a student: press `T`, type `/teleport 140,150,0`, and press Enter. 
 > **Your name:** first name and last initial, like **EricB**
 > **Use Join Game. Not Singleplayer.**
 > **Sound off.**
-> **Your spot:** X = your number x 20.   Z = ____ (your room).
+> **Your spot:** X = your computer number x 20.   Z = ____ (this class).
 > **Type:** /teleport X,150,Z
 
 Show the spot finder on the board, or hand out copies.
@@ -92,7 +94,7 @@ Say these out loud before anyone touches a machine. These are the four norms fro
 8. **You can't chat in the game, and that's on purpose.** Talk out loud. If you need me, raise your hand.
 9. **The first time you join, you choose your password.** Pick one you'll remember and keep it to yourself. Write it on a piece of paper you keep. If you forget it, I can reset it, but don't tell it to anyone.
 10. **Same name every time.** Don't try another one.
-11. **Your pod helps you, and you help your pod.** Help by talking. Don't touch another person's build or their mouse.
+11. **Help the people near you, and let them help you.** Help by talking. Don't touch another person's build or their mouse.
 
 **Consequences, in order**
 
@@ -119,7 +121,7 @@ I never take the build lab away as a punishment. If a student can't follow the n
 | Min | What |
 |---|---|
 | 0 to 15 | **Off the machines.** Say the norms and server rules above. Hand out the creative task. Show the spot finder and have each student fill in their X, Z and teleport command on the creative task. Name the World Ops. Each student plans their build on the creative task sheet. |
-| 15 to 40 | **Join in waves,** by pod. See below. Once in, students fly to their spot, learn to move, place and break a block. |
+| 15 to 40 | **Join in waves,** by computer number (for example 1 to 10, then 11 to 20). See below. Once in, students fly to their spot, learn to move, place and break a block. |
 | 40 to 70 | **Build one thing that tells us one true thing about you.** Every student asks a World Op or me at least one question. |
 | 70 to 80 | **Closing gallery.** Each student writes one specific observation about another build. |
 | 80 to 85 | **Stand-up break.** Hands off keyboards. Check `/status` and `docker stats --no-stream`. |
@@ -128,7 +130,7 @@ I never take the build lab away as a punishment. If a student can't follow the n
 
 ### Joining in waves (15 to 40)
 
-Call pods up about three at a time, which is roughly twelve students. With under twenty students you can do two waves. For each wave:
+Call computers up about ten at a time. With under twenty students you can do two waves. For each wave:
 
 1. They open Luanti and go to **Join Game**, not Singleplayer.
 2. They type the address, port `30000`, their name and a password.
@@ -140,13 +142,13 @@ While a wave logs in, the others finish planning their build. Check `/status` af
 
 ### Build prompt (40 to 70)
 
-Say: "Build something that tells us one true thing about you. It can be big or small. Check your requirements on your sheet. You build at your own spot, and your pod can help you by talking. Ask a World Op if you're stuck."
+Say: "Build something that tells us one true thing about you. It can be big or small. Check your requirements on your sheet. You build at your own spot, and the people near you can help by talking. Ask a World Op if you're stuck."
 
-Students can fly and have every block. You're looking for finished things, not impressive things. Walk the pods. Check the requirements list with a few students.
+Students can fly and have every block. You're looking for finished things, not impressive things. Walk the room. Check the requirements list with a few students.
 
 ### Closing gallery (70 to 80)
 
-Students leave their spot and visit their pod's builds, then one more, keeping hands off. On the back of the creative task they write one specific observation, a named choice, not "cool." Example: "The bridge has two arches and the small one has a flag on it."
+Students leave their spot and visit three builds near theirs, keeping hands off. On the back of the creative task they write one specific observation, a named choice, not "cool." Example: "The bridge has two arches and the small one has a flag on it."
 
 ### Blind Build lite (85 to 105)
 
@@ -157,7 +159,7 @@ Only start it if most students are connected and nothing is lagging. If not, kee
 - **Round 2 (8 min):** swap roles, new image, and questions are allowed.
 - **Debrief (4 min):** What did round two have that round one didn't? What was the best question anyone asked, and why?
 
-Pairs come from the pod, so partners are neighbors by number.
+Pairs are neighbors by computer number, such as 1 and 2, 3 and 4, or you can assign them.
 
 ## World Ops
 

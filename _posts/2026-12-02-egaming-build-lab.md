@@ -35,6 +35,7 @@ This is a draft. I haven't run any of it. I'm looking for holes.
 For running it:
 
 - [Day 1 teacher run sheet](/build-lab-day-1/), with the rules to announce and what World Ops need
+- [Day 1 slides](/build-lab-day-1-slides/) for the room, covering the norms and how to get on the server
 - Printables: [spot finder](/build-lab-day-1-spots/), [creative task](/build-lab-creative-task/), [exit ticket](/build-lab-exit-ticket/)
 - [Server setup on a Mac](/build-lab-server-setup/), and [a second world for another class](/build-lab-second-world/)
 

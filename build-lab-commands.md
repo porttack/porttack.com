@@ -50,7 +50,7 @@ You should see `listening on [::]:30000`.
 5. Test it. Join as a new student name, press `T`, type this, and press Enter:
 
 ```
-/teleport 140,150,0
+/teleport 140,150,20
 ```
 
 You should land in the air and fall to the ground.
@@ -129,7 +129,7 @@ echo hello | nc -u -w1 SERVER-IP 30001
 /grant TestS teleport
 /revoke TestS teleport
 /teleport TestS
-/teleport TestS 140,150,0
+/teleport TestS 140,150,20
 /kick TestS
 /rollback TestS 300
 /setpassword TestS newpassword

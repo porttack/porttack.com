@@ -21,11 +21,11 @@ teacher cues. Print on one or two sheets. Eventually this belongs in learn with 
   @media print { .page-content, .wrapper { padding-top: 0 !important; padding-bottom: 0 !important; } .ct-back h2 { margin: 0.6em 0 0.3em; } .ct-back p { margin: 0.4em 0; } table, .ct-two { page-break-inside: avoid; } nav, header, footer, .site-header, .site-footer { display: none !important; } }
 </style>
 
-**My name in the game:** ____________________  **My class number:** ________  **My pod (my number and the 3 near it):** ____________________
+**Name:** ____________________  **Date:** ____________  **Period:** ______  **Computer number:** ______
 
 ## My spot
 
-**X** = my class number × 20 = ________    **Z** = ________ (from the board)
+**X** = my computer number × 20 = ________    **Z** = ________ (from the board)
 
 My teleport command (no spaces):  **/teleport** ________ **,150,** ________
 
@@ -35,7 +35,7 @@ Press `T`, type the command, then press Enter. You land in the air above your sp
 
 Build something in the game that shows one true thing about you. It can be big or small. Someone who looks at it should be able to tell what it is about, even before you explain it.
 
-You build on your own spot only. Your pod can help you, and you can help them, by talking.
+You build on your own spot only. The people near you can help you, and you can help them, by talking.
 
 ## Requirements
 
@@ -94,7 +94,7 @@ Walk all the way around your build before you say you're done.
 
 ## When you're finished
 
-Change one thing to make your build better, and write what you changed and why. Then visit your pod's builds and notice one specific choice someone made.
+Change one thing to make your build better, and write what you changed and why. Then visit builds near yours and notice one specific choice someone made.
 
 <div class="ct-line"></div>
 

@@ -1,0 +1,982 @@
+---
+title: "Build Lab Day 1: Slides"
+permalink: /build-lab-day-1-slides/
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Build Lab Day 1: Slides</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --accent: #2a7ae2;
+    --ink: #1b1f23;
+    --paper: #ffffff;
+    --muted: #57606a;
+    --border: #d0d7de;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #e9edf1;
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  }
+  #root { height: 100%; }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .stage-outer {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    min-height: 0;
+    position: relative;
+  }
+
+  /* Fixed-size design canvas, scaled to fit via a JS-computed transform --
+     lets every slide be authored at generous, fixed pixel sizes ("bigger
+     type") without hand-tuning responsive font sizes per breakpoint. */
+  .stage {
+    width: 1280px;
+    background: var(--paper);
+    border-radius: 12px;
+    box-shadow: 0 4px 30px rgba(0,0,0,0.18);
+    padding: 80px 96px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    flex: 0 0 auto;
+  }
+
+  .stage.ar-16-9 { height: 720px; }
+  .stage.ar-4-3 { height: 960px; }
+
+  .kicker {
+    font-size: 28px;
+    color: var(--accent);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin: 0 0 18px;
+  }
+
+  .slide-title {
+    font-size: 64px;
+    line-height: 1.1;
+    margin: 0 0 40px;
+    font-weight: 700;
+  }
+
+  .slide-body {
+    font-size: 36px;
+    line-height: 1.5;
+  }
+
+  .slide-body ul {
+    margin: 0;
+    padding-left: 1.1em;
+  }
+
+  .slide-body li {
+    margin-bottom: 22px;
+  }
+
+  .slide-body li:last-child { margin-bottom: 0; }
+
+  .slide-body a { color: var(--accent); }
+
+  .slide-wide-image {
+    display: block;
+    width: 100%;
+    max-height: 260px;
+    object-fit: contain;
+    margin: 10px 0 18px;
+    border-radius: 8px;
+  }
+
+  .depth-nav {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 14px;
+    background: rgba(0,0,0,0.55);
+    color: #fff;
+    border: none;
+    border-radius: 20px;
+    padding: 8px 18px;
+    font-size: 14px;
+    cursor: pointer;
+    z-index: 3;
+  }
+
+  .depth-nav.depth-up {
+    bottom: auto;
+    top: 14px;
+  }
+
+  .depth-nav:hover {
+    background: rgba(0,0,0,0.75);
+  }
+
+  .title-slide {
+    text-align: left;
+    justify-content: center;
+  }
+
+  .title-slide .slide-title {
+    font-size: 76px;
+    margin-bottom: 16px;
+  }
+
+  .title-slide .slide-subtitle {
+    font-size: 34px;
+    color: var(--muted);
+  }
+
+  /* Plain "Day N" section break between days -- no content of its own,
+     just a beat for the room before the next day's material starts. */
+  .day-slide {
+    align-items: center;
+    justify-content: center;
+  }
+
+  .day-title {
+    font-size: 120px;
+    font-weight: 700;
+    color: var(--accent);
+    margin: 0;
+  }
+
+  .highlight-slide {
+    background: #fff7e6;
+  }
+
+  .highlight-slide .kicker {
+    color: #b25e00;
+  }
+
+  .slide-counter-badge {
+    position: absolute;
+    bottom: 18px;
+    right: 24px;
+    font-size: 15px;
+    color: var(--muted);
+  }
+
+  /* --- Toolbar (not part of the scaled stage, so it stays a readable,
+     fixed size regardless of projector distance / zoom level) --- */
+  .toolbar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    background: #1b1f23;
+    color: #fff;
+    font-size: 14px;
+    flex-wrap: wrap;
+  }
+
+  .toolbar button {
+    background: #333a42;
+    color: #fff;
+    border: 1px solid #4a545e;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .toolbar button:hover { background: #444e58; }
+  .toolbar button.active { background: var(--accent); border-color: var(--accent); }
+  .toolbar button:disabled { opacity: 0.4; cursor: default; }
+
+  .toolbar .spacer { flex: 1 1 auto; }
+  .toolbar .counter { min-width: 4.5em; text-align: center; }
+  .toolbar a.back-link { color: #9db8e8; text-decoration: none; font-size: 14px; }
+  .toolbar a.back-link:hover { text-decoration: underline; }
+
+  /* --- Speaker notes panel: docked below the stage, plain readable text,
+     hidden by default so a mirrored/projected display shows a clean deck. --- */
+  .notes-panel {
+    flex: 0 0 auto;
+    background: #f6f8fa;
+    border-top: 1px solid var(--border);
+    padding: 16px 24px;
+    max-height: 26vh;
+    overflow-y: auto;
+    font-size: 17px;
+    line-height: 1.5;
+  }
+
+  .notes-panel h3 {
+    margin: 0 0 6px;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+
+  .click-zone {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 30%;
+    cursor: pointer;
+  }
+  .click-zone.left { left: 0; }
+  .click-zone.right { right: 0; }
+
+  /* --- Outline / print-notes view: a plain scrollable page listing every
+     slide with its full speaker notes, meant for printing ahead of class. --- */
+  .outline {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+    overflow-y: auto;
+    height: 100%;
+  }
+
+  .outline h1 { margin-bottom: 4px; }
+  .outline .outline-sub { color: var(--muted); margin-top: 0; }
+
+  .outline-slide {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin: 20px 0;
+    break-inside: avoid;
+  }
+
+  .outline-slide h2 {
+    margin: 0 0 8px;
+    font-size: 22px;
+  }
+
+  .outline-slide .outline-bullets {
+    color: var(--muted);
+    font-size: 15px;
+    margin: 0 0 14px;
+  }
+
+  .outline-slide .outline-notes {
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .outline-slide .outline-notes p:first-child { margin-top: 0; }
+
+  @media print {
+    .toolbar { display: none !important; }
+    .outline { height: auto; overflow: visible; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/@babel/standalone@7.25.6/babel.min.js"></script>
+
+<script type="text/babel" data-type="module">
+{% raw %}
+const { useState, useEffect, useRef, useCallback } = React;
+
+// Edit this array to change the deck. `bullets` is what the room sees on the
+// slide (keep it short); `notes` is only ever shown in the notes panel or the
+// printable outline. These are projected for students, so a slide's visible
+// text only says what students see, do or think about, never an instruction
+// to the presenter. Teacher logistics belong in `notes`.
+const SLIDES = [
+  {
+    "kind": "title",
+    "kicker": "Build Lab",
+    "title": "Build Lab",
+    "subtitle": "Building something together in a world we host ourselves",
+    "notes": "Before this slide: the board has the server address, port 30000, the name rule and the spot formula. Slides are projected for students, so nothing on them is addressed to the teacher. Everything for you is in these notes. Press N to show or hide them. Add ?outline=1 to the address for a printable outline of every slide and note."
+  },
+  {
+    "kind": "bullets",
+    "kicker": "Today",
+    "title": "What We’re Doing",
+    "bullets": [
+      "Learn the rules for how we work here",
+      "Get on the server",
+      "Build something that shows one true thing about you",
+      "Look at each other’s work"
+    ],
+    "notes": "Read this out loud, then move on. Total is 110 minutes. The first 15 are off the machines. If the server isn’t working by about minute 25, everything from the Spot slides onward stays on paper and the build waits for next time. Say that plan out loud now so it never feels like a failure."
+  },
+  {
+    "kind": "bullets",
+    "kicker": "Why",
+    "title": "Why a Game?",
+    "bullets": [
+      "Some skills are hard to practice on paper",
+      "Working with people you didn’t pick",
+      "Explaining an idea so someone else can build it",
+      "Taking feedback without shutting down"
+    ],
+    "notes": "This is the honest reason: they’ll do a hard collaborative task in a game that they’d refuse on paper. You do not need to sell it. Keep it to 30 seconds."
+  },
+  {
+    "kind": "bullets",
+    "kicker": "Not Just a Game",
+    "title": "What Makes This Class",
+    "bullets": [
+      "Every day has a goal",
+      "Every day has a clock",
+      "Every day ends with writing",
+      "Every day ends with showing work"
+    ],
+    "notes": "This answers the question every kid and every parent will ask: is this just video games? The medium is a game on purpose. The structure around it is the course."
+  },
+  {
+    "kind": "day",
+    "title": "Four Norms",
+    "notes": "Say these out loud, one slide each, and ask for a nod before moving on."
+  },
+  {
+    "kind": "highlight",
+    "kicker": "Norm 1",
+    "title": "Your Spot Is Your Spot",
+    "bullets": [
+      "Build at your own spot",
+      "Don’t enter or change anyone’s work unless they invite you",
+      "Going into someone’s build is the problem, even before anything breaks"
+    ],
+    "notes": "The boundary is the rule, not the damage. That means you can address it before anything is destroyed, and it gives quieter students a line they can point to. Nothing in the game protects spots, so this norm is all there is."
+  },
+  {
+    "kind": "highlight",
+    "kicker": "Norm 2",
+    "title": "No Comments on Skill",
+    "bullets": [
+      "Not “you’re bad”",
+      "Not “that’s easy”",
+      "Some of you have played for years. Some of you have never used this.",
+      "Both are fine here"
+    ],
+    "notes": "The one with real consequences. Skill shaming is what makes quiet students stop participating, and it is nearly invisible from the front of the room. Say it flat and out loud."
+  },
+  {
+    "kind": "highlight",
+    "kicker": "Norm 3",
+    "title": "Ask a World Op",
+    "bullets": [
+      "World Ops answer how-do-I questions",
+      "Ask them, not the person next to you",
+      "They explain. They don’t take your mouse"
+    ],
+    "notes": "This protects the asker from feeling stupid and the neighbor from being interrupted. It also routes every question to someone whose job it is. If a World Op starts building for someone, correct it right away."
+  },
+  {
+    "kind": "bullets",
+    "kicker": "Norm 3",
+    "title": "Meet the World Ops",
+    "bullets": [
+      "Look for the lanyard or colored card",
+      "Ask them how to do something",
+      "They show you with words"
+    ],
+    "notes": "Name your three or four World Ops here and have them stand. They should already know what the job is. They have teleport like everyone else and nothing more. Rotate them at the next unit."
+  },
+  {
+    "kind": "highlight",
+    "kicker": "Norm 4",
+    "title": "Hands Off, Eyes Up",
+    "bullets": [
+      "When you see or hear the signal",
+      "Hands off the keyboard",
+      "Eyes on me",
+      "Every time, the same way"
+    ],
+    "notes": "Pick the signal ahead of time and use it right now so they practice it. Same signal every session. Thirty or more screens need one unambiguous way to stop."
+  },
+  {
+    "kind": "bullets",
+    "kicker": "If Something Gets Broken",
+    "title": "Fixing Things",
+    "bullets": [
+      "Someone’s build gets changed that shouldn’t",
+      "We undo it",
+      "We talk about it",
+      "You help fix it"
+    ],
+    "notes": "The server logs who placed and removed blocks, so damage is traceable and reversible. Frame this as a norms conversation, not a mystery and not a trial. The lab is never taken away as a punishment."
+  },
+  {
+    "kind": "day",
+    "title": "The Server",
+    "notes": "The rules for how we use the server."
+  },
+  {
+    "kind": "bullets",
+    "kicker": "Rule",
+    "title": "Your Name",
+    "bullets": [
+      "First name and last initial",
+      "Example: EricB",
+      "The same name every time",
+      "Anything else, and you’ll be removed and can come back with the right one"
+    ],
+    "notes": "You are enforcing this on day one with a command. If a name is a joke or wrong, kick it. They rejoin right away with the right name. The whitelist can do this automatically later."
+  },
+  {
+    "kind": "highlight",
+    "kicker": "Rule",
+    "title": "Join the Server",
+    "bullets": [
+      "Use the Join Game tab",
+      "Not Singleplayer",
+      "If you’re in Singleplayer, I can’t see your work"
+    ],
+    "notes": "Check the connected names against your roster with the status command. Anyone missing is probably in the wrong tab. Everything built for this class lives on the server."
+  },
+  {
+    "kind": "bullets",
+    "kicker": "Rule",
+    "title": "Sound Off",
+    "bullets": [
+      "Mute your Mac, or leave your headphones off",
+      "The game’s music is already off"
+    ],
+    "notes": "If IT has set the client to no sound, you don’t need this. Otherwise it’s a verbal rule and you’ll hear the stragglers."
+  },
+  {
+    "kind": "bullets",
+    "kicker": "Rule",
+    "title": "No Chat, On Purpose",
+    "bullets": [
+      "You can’t type to each other in the game",
+      "Talk out loud",
+      "Raise your hand if you need me"
+    ],
+    "notes": "Chat is off because it adds a place for unkindness that nobody can see, and for no instructional benefit. Talking out loud is the communication this course is about."
+  },
+  {
+    "kind": "bullets",
+    "kicker": "Rule",
+    "title": "Your Password",
+    "bullets": [
+      "The first time you join, you pick one",
+      "Pick one you’ll remember",
+      "Keep it to yourself",
+      "Write it down on paper you keep"
+    ],
+    "notes": "Passwords are the most common first-day problem. You can reset one in chat with the set password command. Say that you can reset it, and also say they should still not share it."
+  },
+  {
+    "kind": "bullets",
+    "kicker": "Getting On",
+    "title": "Join the Server",
+    "bullets": [
+      "Open Luanti",
+      "Go to Join Game",
+      "Type the address from the board and port 30000",
+      "Type your name and your password",
+      "Click Join Game"
+    ],
+    "notes": "Join in waves, about ten computers at a time (1 to 10, then 11 to 20). The first time a name connects, Luanti asks to confirm the password. The first join is slow because each Mac downloads the game’s files. While one wave joins, the others finish planning on paper."
+  },
+  {
+    "kind": "bullets",
+    "kicker": "Getting On",
+    "title": "If You Can’t Get In",
+    "bullets": [
+      "Check how you spelled your name",
+      "Check the address on the board",
+      "Ask a World Op",
+      "Then ask me"
+    ],
+    "notes": "Common causes: wrong name, wrong address, or the wrong Luanti version. A protocol version mismatch means that Mac isn’t on 5.15.0. Move that student to a Mac that is."
+  },
+  {
+    "kind": "day",
+    "title": "Your Spot",
+    "notes": "Where you build."
+  },
+  {
+    "kind": "bullets",
+    "kicker": "Your Spot",
+    "title": "Where Do I Build?",
+    "bullets": [
+      "The world has three directions",
+      "X is how far east",
+      "Z is how far north",
+      "Y is how high up"
+    ],
+    "notes": "This is coordinates, so it’s also a math moment. East and north get bigger. Keep it quick and concrete."
+  },
+  {
+    "kind": "bullets",
+    "kicker": "Your Spot",
+    "title": "Find Your Spot",
+    "bullets": [
+      "X = your computer number × 20",
+      "Z comes from the board",
+      "Example: number 7 is X = 140",
+      "Write your X and Z on your sheet"
+    ],
+    "notes": "Z is set for each class group. Use a different Z for every period that shares the Macs, such as 20 and 40. Write your Z on the board. They fill in the My Spot box on the creative task. Check a few sheets before anyone logs in."
+  },
+  {
+    "kind": "bullets",
+    "kicker": "Your Spot",
+    "title": "Get There",
+    "bullets": [
+      "Press T",
+      "Type the command with no spaces",
+      "/teleport X,150,Z",
+      "Press Enter"
+    ],
+    "notes": "Example for number 7 in room one is /teleport 140,150,20. They land high in the air and fall to the ground at their spot. If someone ends up in rock or water, teleport them out with your own command. This needs the teleport privilege, which new accounts get by default."
+  },
+  {
+    "kind": "bullets",
+    "kicker": "Your Spot",
+    "title": "Check Where You Are",
+    "bullets": [
+      "Press F5",
+      "It shows X, Y and Z",
+      "Press it again if you don’t see numbers",
+      "In a mountain or in water? Raise your hand"
+    ],
+    "notes": "Test F5 on a student machine ahead of time. It may take two presses. A spot that sits on a hillside is fine because they can fly."
+  },
+  {
+    "kind": "bullets",
+    "kicker": "Moving",
+    "title": "Moving Around",
+    "bullets": [
+      "W A S D to walk",
+      "Space to jump",
+      "Fly when you need to",
+      "Place and break blocks with the mouse buttons"
+    ],
+    "notes": "Check the exact fly key on a student account before class, since the game may use its own. Let them play for a couple of minutes without a task. Creative mode gives every student every block and nothing can hurt them."
+  },
+  {
+    "kind": "day",
+    "title": "The Task",
+    "notes": "What you’re building."
+  },
+  {
+    "kind": "highlight",
+    "kicker": "Your Task",
+    "title": "One True Thing",
+    "bullets": [
+      "Build something that shows one true thing about you",
+      "Big or small",
+      "Someone should be able to tell what it is about, even before you explain"
+    ],
+    "notes": "This is the whole task. You’re looking for finished things, not impressive things."
+  },
+  {
+    "kind": "bullets",
+    "kicker": "Your Task",
+    "title": "Requirements",
+    "bullets": [
+      "Inside your own square, about 8 blocks around your X and Z",
+      "At least 4 different kinds of blocks",
+      "Shows one true thing about you",
+      "One part taller than your character",
+      "One small detail you chose on purpose"
+    ],
+    "notes": "These match the creative task sheet word for word. A student can check their own build against the list, which is the point."
+  },
+  {
+    "kind": "bullets",
+    "kicker": "Plan",
+    "title": "Plan First",
+    "bullets": [
+      "Sketch it from the top and from the front",
+      "List the blocks you plan to use",
+      "Write your one true thing",
+      "You have ten minutes"
+    ],
+    "notes": "Hold the ten minutes. The paper plan is the most important part of the day and the hardest to protect. It is also your fallback if the technology fails."
+  },
+  {
+    "kind": "bullets",
+    "kicker": "Plan",
+    "title": "While You Wait",
+    "bullets": [
+      "Groups join one at a time",
+      "If you’re not on yet, keep planning",
+      "The people near you can help you plan"
+    ],
+    "notes": "Use two waves with under twenty students. Check the connected names after each wave."
+  },
+  {
+    "kind": "day",
+    "title": "Build",
+    "notes": "Thirty minutes."
+  },
+  {
+    "kind": "bullets",
+    "kicker": "Build",
+    "title": "Build Time",
+    "bullets": [
+      "Build at your spot",
+      "Ask a World Op at least one question",
+      "Write down the question you asked",
+      "Walk all the way around your build"
+    ],
+    "notes": "Circulate through the room. Check the requirements list with a few students. Press the status and docker stats checks if the room feels slow."
+  },
+  {
+    "kind": "bullets",
+    "kicker": "Build",
+    "title": "Help Each Other",
+    "bullets": [
+      "Help the people near you",
+      "Help by talking",
+      "Don’t touch someone’s build",
+      "Don’t touch someone’s mouse"
+    ],
+    "notes": "Neighbors by computer number are neighbors in the game. Helping is a skill: explaining without taking over is the hardest soft skill in the course."
+  },
+  {
+    "kind": "bullets",
+    "kicker": "Build",
+    "title": "Check Your Build",
+    "bullets": [
+      "Inside my square",
+      "At least 4 kinds of blocks",
+      "Someone could tell what it is about",
+      "One part taller than my character",
+      "One small detail on purpose"
+    ],
+    "notes": "This is the checklist on their sheet. Give them two minutes to walk around their own build before the gallery."
+  },
+  {
+    "kind": "day",
+    "title": "Look",
+    "notes": "Closing gallery."
+  },
+  {
+    "kind": "bullets",
+    "kicker": "Gallery",
+    "title": "Visit Builds",
+    "bullets": [
+      "Visit three builds near yours",
+      "Hands off",
+      "Look carefully",
+      "Write one specific thing you noticed"
+    ],
+    "notes": "Everyone writes one specific observation about another student’s build. The skill is naming a choice, not ‘cool’ or ‘bad.’ They write it on the creative task or exit ticket."
+  },
+  {
+    "kind": "bullets",
+    "kicker": "Gallery",
+    "title": "Be Specific",
+    "bullets": [
+      "Not: “cool”",
+      "Try: “The bridge has two arches, and the small one has a flag on it”",
+      "Say what it was and what choice they made"
+    ],
+    "notes": "Model this once with a real build from the room. If you can, pick a student who needs a good moment."
+  },
+  {
+    "kind": "day",
+    "title": "Blind Build",
+    "notes": "If there’s time."
+  },
+  {
+    "kind": "bullets",
+    "kicker": "Blind Build",
+    "title": "Round 1",
+    "bullets": [
+      "Work in pairs",
+      "One partner holds a picture and describes it",
+      "The other builds it without seeing the picture",
+      "No questions",
+      "8 minutes"
+    ],
+    "notes": "Only run this part if most students are connected and nothing is lagging. The describer can watch the screen but can’t point or touch the mouse. Pairs are neighbors by computer number, such as 1 and 2, or you can assign them. The results are usually a disaster, which is the point."
+  },
+  {
+    "kind": "bullets",
+    "kicker": "Blind Build",
+    "title": "Round 2",
+    "bullets": [
+      "Swap roles",
+      "New picture",
+      "Questions are allowed now",
+      "8 minutes"
+    ],
+    "notes": "The difference between the rounds is the lesson. Don’t explain it yet."
+  },
+  {
+    "kind": "bullets",
+    "kicker": "Blind Build",
+    "title": "Talk About It",
+    "bullets": [
+      "What did round 2 have that round 1 didn’t?",
+      "What was the best question anyone asked?",
+      "Why was it a good question?"
+    ],
+    "notes": "Four minutes. The debrief is the lesson. Push them past ‘it was easier’ to what specifically the questions did."
+  },
+  {
+    "kind": "day",
+    "title": "Wrap Up",
+    "notes": "Last five minutes."
+  },
+  {
+    "kind": "bullets",
+    "kicker": "Wrap Up",
+    "title": "Exit Ticket",
+    "bullets": [
+      "Fill in your name, date, period, computer number, X and Z",
+      "Answer all seven questions",
+      "One thing that frustrated you",
+      "One thing that would have made it better",
+      "Rate it 1 to 5"
+    ],
+    "notes": "Collected at the door. The frustration and ‘what would make it better’ questions are the most useful data you get from day one. Read them before you change anything."
+  },
+  {
+    "kind": "highlight",
+    "kicker": "Before You Go",
+    "title": "Hands Off, Log Out",
+    "bullets": [
+      "Hands off keyboards",
+      "Log out of the game",
+      "Hand in your sheets",
+      "Thank you for working together"
+    ],
+    "notes": "After class: check the server, back up the world, and note who had trouble joining and what the lag looked like. This is a first draft of the plan and you’ll change it."
+  }
+];
+
+// A bullet is either a plain string, or { text, href } to render as a link.
+function renderBullets(bullets) {
+  return (
+    <ul>
+      {bullets.map((b, i) => (
+        <li key={i}>{typeof b === "string" ? b : <a href={b.href}>{b.text}</a>}</li>
+      ))}
+    </ul>
+  );
+}
+
+function Stage({ slide, aspect }) {
+  const arClass = aspect === "4:3" ? "ar-4-3" : "ar-16-9";
+  if (slide.kind === "day") {
+    return (
+      <div className={"stage day-slide " + arClass}>
+        <h1 className="day-title">{slide.title}</h1>
+      </div>
+    );
+  }
+  if (slide.kind === "title") {
+    return (
+      <div className={"stage title-slide " + arClass}>
+        {slide.kicker && <p className="kicker">{slide.kicker}</p>}
+        <h1 className="slide-title">{slide.title}</h1>
+        {slide.subtitle && <p className="slide-subtitle">{slide.subtitle}</p>}
+        {slide.bullets && <div className="slide-body">{renderBullets(slide.bullets)}</div>}
+      </div>
+    );
+  }
+  if (slide.kind === "wide") {
+    return (
+      <div className={"stage " + arClass}>
+        <p className="kicker">{slide.kicker}</p>
+        <h1 className="slide-title">{slide.title}</h1>
+        <img className="slide-wide-image" src={slide.image} alt="" />
+        <div className="slide-body">{renderBullets(slide.bullets)}</div>
+      </div>
+    );
+  }
+  const extraClass = slide.kind === "highlight" ? " highlight-slide" : "";
+  return (
+    <div className={"stage " + arClass + extraClass}>
+      <p className="kicker">{slide.kicker}</p>
+      <h1 className="slide-title">{slide.title}</h1>
+      <div className="slide-body">{renderBullets(slide.bullets)}</div>
+    </div>
+  );
+}
+
+function ScaledStage({ slide, aspect }) {
+  const outerRef = useRef(null);
+  const [scale, setScale] = useState(1);
+  const designW = 1280;
+  const designH = aspect === "4:3" ? 960 : 720;
+
+  useEffect(() => {
+    const el = outerRef.current;
+    if (!el) return;
+    const recompute = () => {
+      const rect = el.getBoundingClientRect();
+      const s = Math.min((rect.width * 0.98) / designW, (rect.height * 0.98) / designH);
+      setScale(s > 0 ? s : 1);
+    };
+    recompute();
+    const ro = new ResizeObserver(recompute);
+    ro.observe(el);
+    window.addEventListener("resize", recompute);
+    return () => { ro.disconnect(); window.removeEventListener("resize", recompute); };
+  }, [designH]);
+
+  return (
+    <div className="stage-outer" ref={outerRef}>
+      <div style={{ transform: `scale(${scale})`, transformOrigin: "center center" }}>
+        <Stage slide={slide} aspect={aspect} />
+      </div>
+    </div>
+  );
+}
+
+function bulletsToText(bullets) {
+  return bullets.map(b => (typeof b === "string" ? b : b.text)).join(" / ");
+}
+
+function OutlineCard({ slide, heading }) {
+  return (
+    <div className="outline-slide">
+      <h2>{heading}</h2>
+      {slide.bullets && <p className="outline-bullets">On slide: {bulletsToText(slide.bullets)}</p>}
+      <div className="outline-notes"><p>{slide.notes}</p></div>
+    </div>
+  );
+}
+
+function Outline() {
+  return (
+    <div className="outline">
+      <h1>Build Lab Day 1</h1>
+      <p className="outline-sub">Speaker notes outline. Print this before class if you'd rather have paper than toggle notes on screen.</p>
+      {SLIDES.map((s, i) => (
+        <OutlineCard slide={s} heading={`${i + 1}. ${s.title}`} key={i} />
+      ))}
+    </div>
+  );
+}
+
+// Deep-linking: ?slide=3 opens on that slide (1-indexed, to match the
+// on-screen counter), ?outline=1 opens straight into the speaker-notes
+// outline.
+function initialStateFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const slideParam = parseInt(params.get("slide"), 10);
+  const index = Number.isInteger(slideParam) ? Math.min(Math.max(slideParam - 1, 0), SLIDES.length - 1) : 0;
+  const mode = params.get("outline") ? "outline" : "deck";
+  return { index, mode };
+}
+
+function App() {
+  const initial = initialStateFromUrl();
+  const [index, setIndex] = useState(initial.index);
+  const [showNotes, setShowNotes] = useState(false);
+  const [aspect, setAspect] = useState("16:9");
+  const [mode, setMode] = useState(initial.mode); // "deck" | "outline"
+
+  const slide = SLIDES[index];
+
+  const next = useCallback(() => setIndex(i => Math.min(i + 1, SLIDES.length - 1)), []);
+  const prev = useCallback(() => setIndex(i => Math.max(i - 1, 0)), []);
+
+  useEffect(() => {
+    function onKey(e) {
+      if (mode !== "deck") {
+        if (e.key === "Escape") setMode("deck");
+        return;
+      }
+      if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); next(); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); prev(); }
+      else if (e.key === "n" || e.key === "N") setShowNotes(v => !v);
+      else if (e.key === "f" || e.key === "F") toggleFullscreen();
+      else if (e.key === "o" || e.key === "O") setMode("outline");
+    }
+    // Touch: swipe left for the next slide, right for the previous. Swipes
+    // that start on a link, button, or video are left alone.
+    let touchStart = null;
+    function onTouchStart(e) {
+      if (mode !== "deck" || e.touches.length !== 1 || e.target.closest("a, button, iframe, input, textarea, select")) { touchStart = null; return; }
+      touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    }
+    function onTouchEnd(e) {
+      if (!touchStart) return;
+      const dx = e.changedTouches[0].clientX - touchStart.x;
+      const dy = e.changedTouches[0].clientY - touchStart.y;
+      touchStart = null;
+      if (Math.abs(dx) < 50 || Math.abs(dx) < 1.5 * Math.abs(dy)) return;
+      if (dx < 0) next(); else prev();
+    }
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchend", onTouchEnd);
+    };
+  }, [mode, next, prev]);
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+    else document.exitFullscreen();
+  }
+
+  if (mode === "outline") {
+    return (
+      <div className="app">
+        <div className="toolbar">
+          <a className="back-link" href="/build-lab-day-1/">&larr; Build Lab Day 1 run sheet</a>
+          <div className="spacer"></div>
+          <button onClick={() => setMode("deck")}>Back to slides (Esc)</button>
+          <button onClick={() => window.print()}>Print</button>
+        </div>
+        <Outline />
+      </div>
+    );
+  }
+
+  return (
+    <div className="app">
+      <div className="stage-outer" style={{ position: "relative" }}>
+        <ScaledStage slide={slide} aspect={aspect} />
+        <div className="click-zone left" onClick={prev} title="Previous slide"></div>
+        <div className="click-zone right" onClick={next} title="Next slide"></div>
+        <div className="slide-counter-badge">{index + 1} / {SLIDES.length}</div>
+      </div>
+      {showNotes && (
+        <div className="notes-panel">
+          <h3>Speaker notes</h3>
+          <p>{slide.notes}</p>
+        </div>
+      )}
+      <div className="toolbar">
+        <a className="back-link" href="/build-lab-day-1/">&larr; Build Lab Day 1 run sheet</a>
+        <div className="spacer"></div>
+        <button onClick={prev} disabled={index === 0}>&larr; Prev</button>
+        <span className="counter">{index + 1} / {SLIDES.length}</span>
+        <button onClick={next} disabled={index === SLIDES.length - 1}>Next &rarr;</button>
+        <button className={showNotes ? "active" : ""} onClick={() => setShowNotes(v => !v)}>Notes (N)</button>
+        <button onClick={() => setMode("outline")}>Print notes (O)</button>
+        <button onClick={() => setAspect(a => a === "16:9" ? "4:3" : "16:9")}>{aspect}</button>
+        <button onClick={toggleFullscreen}>Fullscreen (F)</button>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+{% endraw %}
+</script>
+</body>
+</html>
