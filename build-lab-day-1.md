@@ -23,6 +23,8 @@ Written from the conversation of 2026-12-02 and 2026-12-03 for a first run with 
 
 Part of the [Build Lab plan](/2026/12/02/egaming-build-lab.html). Written for 110 minutes with a class of under 20 (and a neighbor's class of about 30 in the same world), one spot each, in pods of four, on the Luanti server from the [setup page](/build-lab-server-setup/).
 
+The server commands in one copy-and-paste place: [commands page](/build-lab-commands/).
+
 Print these pages:
 
 - This run sheet.
