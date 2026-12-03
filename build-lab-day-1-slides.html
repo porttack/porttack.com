@@ -376,7 +376,7 @@ const SLIDES = [
     "bullets": [
       "World Ops answer how-do-I questions",
       "Ask them, not the person next to you",
-      "They explain. They don’t take your mouse"
+      "They explain. They don’t touch your computer"
     ],
     "notes": "This protects the asker from feeling stupid and the neighbor from being interrupted. It also routes every question to someone whose job it is. If a World Op starts building for someone, correct it right away."
   },
@@ -385,11 +385,11 @@ const SLIDES = [
     "kicker": "Norm 3",
     "title": "Meet the World Ops",
     "bullets": [
-      "Look for the lanyard or colored card",
+      "Listen for their names",
       "Ask them how to do something",
       "They show you with words"
     ],
-    "notes": "Name your three or four World Ops here and have them stand. They should already know what the job is. They have teleport like everyone else and nothing more. Rotate them at the next unit."
+    "notes": "Say each World Op’s name out loud, twice, and have each one raise a hand once so everyone sees their face. There are no lanyards. Students will remember. They have teleport like everyone else and nothing more. Rotate them at the next unit."
   },
   {
     "kind": "highlight",
@@ -397,8 +397,8 @@ const SLIDES = [
     "title": "Hands Off, Eyes Up",
     "bullets": [
       "When you see or hear the signal",
-      "Hands off the keyboard",
-      "Eyes on me",
+      "Hands off the computer",
+      "Eyes up front",
       "Every time, the same way"
     ],
     "notes": "Pick the signal ahead of time and use it right now so they practice it. Same signal every session. Thirty or more screens need one unambiguous way to stop."
@@ -426,11 +426,12 @@ const SLIDES = [
     "title": "Your Name",
     "bullets": [
       "First name and last initial",
+      "Capital letter for the first letter of your first name",
+      "Capital letter for your last initial. Everything else is lowercase",
       "Example: EricB",
-      "The same name every time",
-      "Anything else, and you’ll be removed and can come back with the right one"
+      "Use the same name every time"
     ],
-    "notes": "You are enforcing this on day one with a command. If a name is a joke or wrong, kick it. They rejoin right away with the right name. The whitelist can do this automatically later."
+    "notes": "Say the format slowly and write an example on the board using a made-up name. The names are case-sensitive, so EricB and Ericb are different names to the server. A student who types something else is removed with a command and rejoins with the right one. The whitelist can do this automatically later."
   },
   {
     "kind": "highlight",
@@ -439,7 +440,7 @@ const SLIDES = [
     "bullets": [
       "Use the Join Game tab",
       "Not Singleplayer",
-      "If you’re in Singleplayer, I can’t see your work"
+      "If you’re in Singleplayer, the teacher can’t see your work"
     ],
     "notes": "Check the connected names against your roster with the status command. Anyone missing is probably in the wrong tab. Everything built for this class lives on the server."
   },
@@ -448,10 +449,10 @@ const SLIDES = [
     "kicker": "Rule",
     "title": "Sound Off",
     "bullets": [
-      "Mute your Mac, or leave your headphones off",
-      "The game’s music is already off"
+      "Mute your Mac",
+      "Keep it muted the whole time"
     ],
-    "notes": "If IT has set the client to no sound, you don’t need this. Otherwise it’s a verbal rule and you’ll hear the stragglers."
+    "notes": "There are no headphones for them to use, so the rule is simply to mute. If you haven’t turned the game’s music off on the server (mcl_game_music = false, see the commands page), muting still covers it."
   },
   {
     "kind": "bullets",
@@ -460,7 +461,7 @@ const SLIDES = [
     "bullets": [
       "You can’t type to each other in the game",
       "Talk out loud",
-      "Raise your hand if you need me"
+      "Raise your hand, or get in line to see the teacher"
     ],
     "notes": "Chat is off because it adds a place for unkindness that nobody can see, and for no instructional benefit. Talking out loud is the communication this course is about."
   },
@@ -471,10 +472,20 @@ const SLIDES = [
     "bullets": [
       "The first time you join, you pick one",
       "Pick one you’ll remember",
-      "Keep it to yourself",
-      "Write it down on paper you keep"
+      "Keep it to yourself"
     ],
-    "notes": "Passwords are the most common first-day problem. You can reset one in chat with the set password command. Say that you can reset it, and also say they should still not share it."
+    "notes": "Passwords are the most common first-day problem. Don’t ask students to write theirs down. If one is forgotten, reset it in chat with the set password command, then tell the student to pick something memorable."
+  },
+  {
+    "kind": "bullets",
+    "kicker": "Getting On",
+    "title": "Is Luanti on Your Mac?",
+    "bullets": [
+      "Look for Luanti in Launchpad or Applications",
+      "If it isn’t there, tell the teacher or another adult",
+      "Don’t download anything yourself"
+    ],
+    "notes": "Every student Mac should already have Luanti 5.15.0, but check a few before class. If a Mac is missing it, install it yourself in under a minute without admin rights. In Terminal run uname -m. For arm64 (Apple Silicon): mkdir -p ~/Applications; curl -L -o /tmp/luanti.zip https://github.com/luanti-org/luanti/releases/download/5.15.0/luanti_5.15.0-macos12.3_arm64.zip; unzip -q /tmp/luanti.zip -d ~/Applications. For x86_64 (Intel), use luanti_5.15.0-macos12.3_x86_64.zip in the same link. Then open ~/Applications/luanti.app. It must be 5.15.0 exactly or the server will refuse it."
   },
   {
     "kind": "bullets",
@@ -494,10 +505,10 @@ const SLIDES = [
     "kicker": "Getting On",
     "title": "If You Can’t Get In",
     "bullets": [
-      "Check how you spelled your name",
+      "Check how you spelled your name. Capitals count",
       "Check the address on the board",
       "Ask a World Op",
-      "Then ask me"
+      "Then ask the teacher or another adult"
     ],
     "notes": "Common causes: wrong name, wrong address, or the wrong Luanti version. A protocol version mismatch means that Mac isn’t on 5.15.0. Move that student to a Mac that is."
   },
@@ -528,7 +539,7 @@ const SLIDES = [
       "Example: number 7 is X = 140",
       "Write your X and Z on your sheet"
     ],
-    "notes": "Z is set for each class group. Use a different Z for every period that shares the Macs, such as 20 and 40. Write your Z on the board. They fill in the My Spot box on the creative task. Check a few sheets before anyone logs in."
+    "notes": "Z is set for each class group. Use a different Z for every period that shares the Macs, such as 50 and 100. Write your Z on the board. They fill in the My Spot box on the creative task. Check a few sheets before anyone logs in."
   },
   {
     "kind": "bullets",
@@ -540,7 +551,7 @@ const SLIDES = [
       "/teleport X,150,Z",
       "Press Enter"
     ],
-    "notes": "Example for number 7 in room one is /teleport 140,150,20. They land high in the air and fall to the ground at their spot. If someone ends up in rock or water, teleport them out with your own command. This needs the teleport privilege, which new accounts get by default."
+    "notes": "Example for number 7 in room one is /teleport 140,150,50. They land high in the air and fall to the ground at their spot. If someone ends up in rock or water, teleport them out with your own command. This needs the teleport privilege, which new accounts get by default."
   },
   {
     "kind": "bullets",
@@ -561,10 +572,22 @@ const SLIDES = [
     "bullets": [
       "W A S D to walk",
       "Space to jump",
-      "Fly when you need to",
-      "Place and break blocks with the mouse buttons"
+      "Shift to sneak",
+      "K to start and stop flying"
     ],
-    "notes": "Check the exact fly key on a student account before class, since the game may use its own. Let them play for a couple of minutes without a task. Creative mode gives every student every block and nothing can hurt them."
+    "notes": "These are Luanti's default keys: K toggles flying (students have the fly privilege), Shift sneaks. J would be fast flying and H would pass through blocks, but students do not have those privileges, so don't mention them. Let them play for a couple of minutes without a task. Creative mode gives every student every block and nothing can hurt them."
+  },
+  {
+    "kind": "bullets",
+    "kicker": "Building",
+    "title": "Choosing Blocks",
+    "bullets": [
+      "Press I to open your inventory",
+      "Find a block and drag it to the bar at the bottom",
+      "Press 1 to 9, or use the scroll wheel, to pick one",
+      "Left click breaks. Right click places"
+    ],
+    "notes": "Luanti's default keys: I opens the inventory, the number keys and scroll wheel pick a hotbar slot, left button digs and right button places. VoxeLibre's creative inventory has every block, sorted into tabs, so students can find what they need without crafting. Try it on a student account first, since VoxeLibre may use its own layout. Have a World Op or a confident student demonstrate on the projector."
   },
   {
     "kind": "day",
@@ -587,7 +610,7 @@ const SLIDES = [
     "kicker": "Your Task",
     "title": "Requirements",
     "bullets": [
-      "Inside your own square, about 8 blocks around your X and Z",
+      "Inside your own strip: 8 blocks east and west of your X, 20 blocks north and south of your Z",
       "At least 4 different kinds of blocks",
       "Shows one true thing about you",
       "One part taller than your character",
@@ -630,7 +653,6 @@ const SLIDES = [
     "bullets": [
       "Build at your spot",
       "Ask a World Op at least one question",
-      "Write down the question you asked",
       "Walk all the way around your build"
     ],
     "notes": "Circulate through the room. Check the requirements list with a few students. Press the status and docker stats checks if the room feels slow."
@@ -643,7 +665,7 @@ const SLIDES = [
       "Help the people near you",
       "Help by talking",
       "Don’t touch someone’s build",
-      "Don’t touch someone’s mouse"
+      "Don’t touch someone’s computer"
     ],
     "notes": "Neighbors by computer number are neighbors in the game. Helping is a skill: explaining without taking over is the hardest soft skill in the course."
   },
@@ -652,7 +674,7 @@ const SLIDES = [
     "kicker": "Build",
     "title": "Check Your Build",
     "bullets": [
-      "Inside my square",
+      "Inside my strip",
       "At least 4 kinds of blocks",
       "Someone could tell what it is about",
       "One part taller than my character",
@@ -704,7 +726,7 @@ const SLIDES = [
       "No questions",
       "8 minutes"
     ],
-    "notes": "Only run this part if most students are connected and nothing is lagging. The describer can watch the screen but can’t point or touch the mouse. Pairs are neighbors by computer number, such as 1 and 2, or you can assign them. The results are usually a disaster, which is the point."
+    "notes": "Only run this part if most students are connected and nothing is lagging. The describer can watch the screen but can’t point or touch the computer. Pairs are neighbors by computer number, such as 1 and 2, or you can assign them. The results are usually a disaster, which is the point."
   },
   {
     "kind": "bullets",
@@ -752,14 +774,14 @@ const SLIDES = [
     "kicker": "Before You Go",
     "title": "Hands Off, Log Out",
     "bullets": [
-      "Hands off keyboards",
+      "Hands off the computer",
       "Log out of the game",
       "Hand in your sheets",
       "Thank you for working together"
     ],
     "notes": "After class: check the server, back up the world, and note who had trouble joining and what the lag looked like. This is a first draft of the plan and you’ll change it."
   }
-];
+];;
 
 // A bullet is either a plain string, or { text, href } to render as a link.
 function renderBullets(bullets) {

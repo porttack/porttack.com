@@ -48,16 +48,18 @@ grep -n default_privs data/main-config/minetest.conf
 
 The active line should read `default_privs = interact, fly, teleport` (it's whatever you set before, plus `teleport`). If it doesn't, change it, then restart the server. Edit the line with `nano data/main-config/minetest.conf` and run `docker compose restart`. The privilege is only given to **new** accounts. Anyone who already has an account, such as `TestS`, needs it granted: `/grant TestS teleport` in chat.
 
-Then test as a student: press `T`, type `/teleport 140,150,20`, and press Enter. You should land in the air and fall to the ground. Try spots at both ends of the range.
+Then test as a student: press `T`, type `/teleport 140,150,50`, and press Enter. You should land in the air and fall to the ground. Try spots at both ends of the range.
 
 **Everything else:**
+
+- Check that Luanti 5.15.0 is on the student Macs. Open it on a few and look at the About tab. If a Mac is missing it, see "If a Mac doesn't have Luanti" below.
 
 - Back up the world: `cd ~/luanti && docker compose stop && tar czf ~/luanti-backup-$(date +%F).tgz data/worlds && docker compose start`
 - Server Mac plugged in, lid open, `sudo pmset -a sleep 0` set, Docker Desktop running, `docker compose ps` shows `luanti`.
 - Write down the server's address (`ipconfig getifaddr en0` on the server Mac) and the port, `30000`.
 - Put your teacher Mac on the same Wi-Fi network as the students. Join as `teacher` and type `/time 6000`.
-- Teleport to a few spots in your row, such as X 20, 200 and 400 at Z 20. If a spot sits in water, mountains or a cliff, shift your row's Z (and the neighbor's) so the row lands on better ground.
-- Agree on Z values with every class that shares the world, and with your own other periods: each class group gets its own Z, such as 20, 40 and 80. Students on the same Macs in two periods must not share a Z.
+- Teleport to a few spots in your row, such as X 20, 200 and 400 at Z 50. If a spot sits in water, mountains or a cliff, shift your row's Z (and the neighbor's) so the row lands on better ground.
+- Agree on Z values with every class that shares the world, and with your own other periods: each class group gets its own Z, such as 50, 100 and 150. Students on the same Macs in two periods must not share a Z.
 - Check as a student on another Mac: creative blocks, flying, chat refused.
 - Every Mac needs a visible number (tape or a label). Neighbors by computer number are neighbors in the game, so students near each other in the room are near each other in the world. Write the computer number next to each student's name before class.
 - Pick three or four World Ops (see below).
@@ -83,18 +85,18 @@ Say these out loud before anyone touches a machine. These are the four norms fro
 
 1. **You build at your own spot. Don't enter or change anyone else's work unless they invite you.** Going into someone else's build is the offense, even before anything breaks.
 2. **Nobody comments on anybody's skill level.** Not "you're bad," not "that's easy." Some of you have played for years and some of you have never used this. Both are fine here.
-3. **Ask a World Op, not the person next to you.** The World Ops are the students wearing something I can see, and their only job is to answer how-do-I questions. They don't take your mouse.
-4. **When I give the signal, hands off keyboards, eyes up.** Same signal every time.
+3. **Ask a World Op, not the person next to you.** The World Ops are the students I name out loud, and their only job is to answer how-do-I questions. They don't touch your computer.
+4. **When I give the signal, hands off the computer, eyes up.** Same signal every time.
 
 **How we use the server**
 
-5. **Your name is your first name and last initial.** For example, EricB. If it's anything else, I'll remove you from the server and you rejoin with the right name.
+5. **Your name is your first name and last initial.** The first letter of your first name is a capital, your last initial is a capital, and everything else is lowercase. For example, EricB. If it's anything else, I'll remove you from the server and you rejoin with the right name.
 6. **Join the server. Don't run Luanti by yourself.** If you're in Singleplayer I can't see you or your work, and I'll ask you to join the server. Everything you build for this class is on the server.
-7. **Sound off.** Mute your Mac, or leave headphones off. The game's music is turned off already.
-8. **You can't chat in the game, and that's on purpose.** Talk out loud. If you need me, raise your hand.
-9. **The first time you join, you choose your password.** Pick one you'll remember and keep it to yourself. Write it on a piece of paper you keep. If you forget it, I can reset it, but don't tell it to anyone.
+7. **Sound off.** Mute your Mac and leave it muted.
+8. **You can't chat in the game, and that's on purpose.** Talk out loud. Raise your hand, or get in line to see me. If I'm busy, ask a World Op or another adult.
+9. **The first time you join, you choose your password.** Pick one you'll remember and keep it to yourself. If you forget it, I can reset it, but don't tell it to anyone.
 10. **Same name every time.** Don't try another one.
-11. **Help the people near you, and let them help you.** Help by talking. Don't touch another person's build or their mouse.
+11. **Help the people near you, and let them help you.** Help by talking. Don't touch another person's build or their computer.
 
 **Consequences, in order**
 
@@ -124,9 +126,9 @@ I never take the build lab away as a punishment. If a student can't follow the n
 | 15 to 40 | **Join in waves,** by computer number (for example 1 to 10, then 11 to 20). See below. Once in, students fly to their spot, learn to move, place and break a block. |
 | 40 to 70 | **Build one thing that tells us one true thing about you.** Every student asks a World Op or me at least one question. |
 | 70 to 80 | **Closing gallery.** Each student writes one specific observation about another build. |
-| 80 to 85 | **Stand-up break.** Hands off keyboards. Check `/status` and `docker stats --no-stream`. |
+| 80 to 85 | **Stand-up break.** Hands off the computers. Check `/status` and `docker stats --no-stream`. |
 | 85 to 105 | **Blind Build lite** if the server is stable. Otherwise keep building. See below. |
-| 105 to 110 | **Exit ticket,** collected at the door. Hands off keyboards, log out. |
+| 105 to 110 | **Exit ticket,** collected at the door. Hands off the computers, log out. |
 
 ### Joining in waves (15 to 40)
 
@@ -155,7 +157,7 @@ Students leave their spot and visit three builds near theirs, keeping hands off.
 Only start it if most students are connected and nothing is lagging. If not, keep building or add to the gallery.
 
 - Print or sketch six simple reference images: a house with a chimney, a pyramid with a door, a bridge with two arches, a tower with a flag, a staircase, a plain fence with a gate.
-- **Round 1 (8 min):** one partner holds an image and the other builds it, without seeing it. No questions. The describer can watch the screen, but can't point or touch the mouse.
+- **Round 1 (8 min):** one partner holds an image and the other builds it, without seeing it. No questions. The describer can watch the screen, but can't point or touch the computer.
 - **Round 2 (8 min):** swap roles, new image, and questions are allowed.
 - **Debrief (4 min):** What did round two have that round one didn't? What was the best question anyone asked, and why?
 
@@ -163,7 +165,7 @@ Pairs are neighbors by computer number, such as 1 and 2, 3 and 4, or you can ass
 
 ## World Ops
 
-Pick three or four students who are comfortable in the game, and give each a lanyard or a colored card so they're easy to find. Their job is to answer how-do-I questions by talking. They don't build for anyone, and they don't touch anyone's mouse.
+Pick three or four students who are comfortable in the game, and announce their names out loud and have each raise a hand once. There are no lanyards, and students will remember. Their job is to answer how-do-I questions by talking. They don't build for anyone, and they don't touch anyone's computer.
 
 **What they need from you:** nothing extra. They have the same permissions as every student.
 
@@ -172,6 +174,21 @@ Pick three or four students who are comfortable in the game, and give each a lan
 **Don't give them:** `shout` (chat stays off), `kick`, `ban`, `bring`, `give`, `rollback`, `server`, `privs`, or anything else. Everyone has `teleport` already. They're helpers, not moderators. Anything beyond answering a question comes to you.
 
 Pick different World Ops at each unit, so it doesn't turn into a permanent group.
+
+## If a Mac doesn't have Luanti
+
+You can install it in under a minute without admin rights. Open Terminal on that Mac and run `uname -m`. It prints `arm64` (Apple Silicon) or `x86_64` (Intel).
+
+Apple Silicon:
+
+```
+mkdir -p ~/Applications
+curl -L -o /tmp/luanti.zip https://github.com/luanti-org/luanti/releases/download/5.15.0/luanti_5.15.0-macos12.3_arm64.zip
+unzip -q /tmp/luanti.zip -d ~/Applications
+open ~/Applications/luanti.app
+```
+
+Intel: the same lines with `x86_64` in the file name instead of `arm64`. It must be version 5.15.0 exactly, or the server will refuse it.
 
 ## If something goes wrong
 

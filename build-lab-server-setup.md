@@ -255,13 +255,13 @@ curl -L -o /tmp/whitelist.zip https://cdn.content.luanti.org/uploads/6d94bdf87e.
 unzip -q /tmp/whitelist.zip -d data/mods
 docker compose stop
 echo "load_mod_whitelist = true" >> data/worlds/world/world.mt
-tr -d '\r' < roster.txt | awk 'NF>=2 {print $1 substr($NF,1,1)}' > data/worlds/world/whitelist.txt
+tr -d '\r' < roster.txt | awk 'NF>=2 {print toupper(substr($1,1,1)) tolower(substr($1,2)) toupper(substr($NF,1,1))}' > data/worlds/world/whitelist.txt
 echo "TestS" >> data/worlds/world/whitelist.txt
 sort data/worlds/world/whitelist.txt | uniq -d
 docker compose start
 ```
 
-- Each name is the first name plus the first letter of the last word, so `Eric Brown` becomes `EricB`, and `Maria De La Cruz` becomes `MariaC`. Check the file by eye.
+- Each name is the first name with a capital first letter and the rest lowercase, plus the capital first letter of the last word, so `Eric Brown` becomes `EricB`, and `MARIA De La Cruz` becomes `MariaC` (the last word is used, not the whole last name). Check the file by eye.
 - The `sort | uniq -d` line prints any name that appears twice, such as two `EricB`s. Fix those by hand in the file, for example `EricB2`, and tell the students.
 - Names must be typed with the exact capital letters. One name per line, no spaces at the end.
 - Your `teacher` account always gets in. The file is re-read every time someone tries to join, so you can edit it without restarting.
