@@ -122,7 +122,7 @@ If you have already played in the world before changing these, the mobs and cloc
 
 What each does:
 
-- `name = teacher` makes that account the server owner with every privilege. Change it to whatever name you'll log in with, and **join as that name first, before any student does**, so nobody else claims it.
+- `name = teacher` makes that account the server owner. The owner gets some privileges automatically (changing privileges, kick, ban, passwords) but **not** teleport, bring, fly, setting the time, rollback or give. Change the name to whatever you'll log in with, **join as that name first, before any student does** so nobody else claims it, and then type `/grantme all` in chat once. That gives your account every privilege and it is saved with the account.
 - `default_privs = interact` leaves out the `shout` privilege, so in-game text chat is off. Students can build but not type to each other.
 - `creative_mode = true` and `enable_damage = false` give every student every block and no mobs hurting anyone. The sed line edits the world file because those two are stored there, not in the config.
 - `creative_mode = true` and `enable_damage = false` are also set in the world file by the sed line above, and set here as a second place. VoxeLibre reads creative mode when the server starts, so changes only count after a restart and a rejoin.
@@ -160,7 +160,7 @@ Don't update the client Macs without updating the server to the same version fir
 
 Do this with two Macs, one as `teacher` and one as a plain student name like `TestS`. It takes five minutes and catches what the steps above can't.
 
-1. As `teacher`, type `/time 6000` in chat. It should become midday.
+1. As `teacher`, type `/grantme all` once (if you haven't already), then `/time 6000`. The time should become midday.
 2. As `TestS`, you should have every block in your inventory, be able to fly (double-tap the jump key), and not be able to take damage. Stand still for a minute and in the dark if you can.
 3. Look around the spawn area. No animals attacking, no zombies.
 4. As `TestS`, press `T` and type something. Chat should be refused.

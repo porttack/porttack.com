@@ -57,7 +57,7 @@ Then test as a student: press `T`, type `/teleport 140,150,50`, and press Enter.
 - Back up the world: `cd ~/luanti && docker compose stop && tar czf ~/luanti-backup-$(date +%F).tgz data/worlds && docker compose start`
 - Server Mac plugged in, lid open, `sudo pmset -a sleep 0` set, Docker Desktop running, `docker compose ps` shows `luanti`.
 - Write down the server's address (`ipconfig getifaddr en0` on the server Mac) and the port, `30000`.
-- Put your teacher Mac on the same Wi-Fi network as the students. Join as `teacher` and type `/time 6000`.
+- Put your teacher Mac on the same Wi-Fi network as the students. Join as `teacher`, type `/grantme all` once (the owner account doesn't get teleport, bring, rollback or time on its own), then `/time 6000`.
 - Teleport to a few spots in your row, such as X 20, 200 and 400 at Z 50. If a spot sits in water, mountains or a cliff, shift your row's Z (and the neighbor's) so the row lands on better ground.
 - Agree on Z values with every class that shares the world, and with your own other periods: each class group gets its own Z, such as 50, 100 and 150. Students on the same Macs in two periods must not share a Z.
 - Check as a student on another Mac: creative blocks, flying, chat refused.

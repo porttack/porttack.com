@@ -5,23 +5,24 @@ permalink: /build-lab-second-world/
 ---
 
 <!-- DRAFT NOTES (delete before publishing)
-Optional companion to /build-lab-server-setup/. The two-server compose file was run on an Apple Silicon Mac: both containers start, each listens
-inside on 30000, and each generated its own world. NOT tested: joining the second server from a client, or the settings block on the second world. -->
+Copy-and-paste page for a second world (for example 3rd period) on the same server Mac. The whole block below was run end to end on the real 5.15.0 image
+in a scratch folder (with different port numbers, so it didn't touch a running server): the second server starts, loads VoxeLibre, and listens.
+NOT tested: joining the second server from a client. -->
 
-Optional. Use this when a second class should have its own world, so the first class's builds stay untouched. You need the [Mac server setup](/build-lab-server-setup/) finished first.
+For a second class that should have its own world, so the first class's builds stay untouched. You need the [Mac server setup](/build-lab-server-setup/) finished first and your first server working.
 
-Luanti runs one world per server. A second world means a second server running next to the first, on a different port. Students in the second class join the same IP address with port `30001` instead of `30000`. Accounts, builds and settings are completely separate. The two classes don't overlap in time, so one Mac handles both.
+Students join the same IP address with port `30001` instead of `30000`. Accounts, builds and settings are completely separate from the first world, and both can run at the same time.
 
-Run everything below on the server Mac, in `~/luanti`.
+## 1. Create the second world: one paste
 
-## 1. Add the second server
+Run this on the server Mac. It takes about two minutes. It does **not** stop or change the first server. Run it once.
 
 ```
 cd ~/luanti
 mkdir -p data2/games
 cp -R data/games/mineclone2 data2/games/
 
-cat >> compose.yaml <<'EOF'
+grep -q "^  luanti2:" compose.yaml || cat >> compose.yaml <<'EOF'
 
   luanti2:
     image: lscr.io/linuxserver/luanti:5.15.0
@@ -37,21 +38,11 @@ cat >> compose.yaml <<'EOF'
       - 30001:30000/udp
     restart: unless-stopped
 EOF
-```
 
-The first server isn't changed. `30001:30000` means students connect to port 30001, while the server inside the container keeps its usual 30000. Keep the image tag the same as the first server's, and change both together when the client version changes.
-
-## 2. Start it once so it makes its world
-
-```
-docker compose up -d
+docker compose up -d luanti2
 sleep 45
 docker compose stop luanti2
-```
 
-## 3. Apply the classroom settings
-
-```
 cat >> data2/main-config/minetest.conf <<'EOF'
 
 # ---- Build Lab ----
@@ -60,7 +51,7 @@ server_announce = false
 max_users = 60
 motd = Build Lab. Your plot is your plot.
 disallow_empty_password = true
-default_privs = interact
+default_privs = interact, fly, teleport
 enable_pvp = false
 enable_rollback_recording = true
 strict_protocol_version_checking = true
@@ -78,27 +69,50 @@ EOF
 
 sed -i '' 's/^creative_mode = false/creative_mode = true/; s/^enable_damage = true/enable_damage = false/' data2/worlds/world/world.mt
 docker compose start luanti2
+sleep 30
+docker compose ps
+docker compose logs luanti2 | tail -3
 ```
 
-These are the same settings as the first world, with the load and sound settings included.
+When it finishes, `docker compose ps` should list both `luanti` and `luanti2` as running, and the last log line should end with `listening on [::]:30000`.
 
-## 4. Join and set it up
+The settings are the same as the first world, with `teleport` already included for new accounts. If you changed the first world's settings and want this one to match, edit `data2/main-config/minetest.conf` and run `docker compose restart luanti2`.
 
-Join with the server's address and port `30001`, as `teacher`, before any student does. Accounts aren't shared between the two worlds, so register `teacher` again, then type `/time 6000` in chat. Every student registers a name on this server too.
+## 2. Set yourself up in the new world
+
+Accounts aren't shared between worlds, so do this again here. Join with the server's address and port **30001**, as `teacher`, before any student does. Pick a password. Then in the game, press `T` and type these two commands, one at a time:
+
+```
+/grantme all
+```
+
+```
+/time 6000
+```
+
+`/grantme all` gives your account every privilege, including teleport, rollback and setting the time. Without it the owner account can't do those. It is saved, so you do it once.
+
+## 3. Tell the class
+
+- **Server address:** the same as the first class.
+- **Port:** **30001** (this is the one thing that's different).
+- **Z:** since this is a separate world, 3rd period can use Z = 50 again. Put it on the board.
+- Everything else is the same: names, rules, spots, the teleport command.
 
 ## Keeping both
 
 - `docker compose ps` should list `luanti` and `luanti2`.
 - Back up each world separately: `data/worlds` and `data2/worlds`.
-- Test the UDP path to port 30001 the same way you tested 30000 (`nc -u -l 30001` on the server, then `echo hello | nc -u -w1 SERVER-IP 30001` from another Mac). School networks sometimes open ports one at a time.
-- To restart one without touching the other: `docker compose restart luanti2`.
-- When the client version changes, change the tag on both services, then run `docker compose pull && docker compose up -d`.
+- Test the UDP path to port 30001 the same way you tested 30000: `nc -u -l 30001` on the server, then `echo hello | nc -u -w1 SERVER-IP 30001` from another Mac. School networks sometimes open ports one at a time.
+- To restart only this one: `docker compose restart luanti2`.
+- When the client version changes, change the tag on both services in `compose.yaml`, then run `docker compose pull && docker compose up -d`.
 
-## Starting a world over
+## Starting this world over
 
 Don't do this with real student work in it. To reset the second world:
 
 ```
+cd ~/luanti
 docker compose stop luanti2
 rm -rf data2/worlds/world
 docker compose start luanti2
@@ -108,4 +122,4 @@ sed -i '' 's/^creative_mode = false/creative_mode = true/; s/^enable_damage = tr
 docker compose start luanti2
 ```
 
-Students' accounts go away with the world, so they register again.
+Students' accounts go away with the world, including yours, so register `teacher` again and run `/grantme all`.

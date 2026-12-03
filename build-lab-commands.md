@@ -55,6 +55,16 @@ You should see `listening on [::]:30000`.
 
 You should land in the air and fall to the ground.
 
+## First time you join as teacher
+
+The server owner doesn't automatically get teleport, bring, fly, rollback or time. In the game, as `teacher`, press `T` and type this once:
+
+```
+/grantme all
+```
+
+It is saved with the account, so you don't repeat it.
+
 ## Check the server
 
 ```
