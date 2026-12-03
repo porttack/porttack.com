@@ -78,6 +78,28 @@ When it finishes, `docker compose ps` should list both `luanti` and `luanti2` as
 
 The settings are the same as the first world, with `teleport` already included for new accounts. If you changed the first world's settings and want this one to match, edit `data2/main-config/minetest.conf` and run `docker compose restart luanti2`.
 
+## Make the second world look like the first (same seed)
+
+Each world gets a random seed, so the second one can look very different, such as a desert or snow with no trees. To give it the same terrain as your first world, recreate it with the first world's seed. This only copies the landscape. It doesn't copy any builds. It deletes the second world, so only do it before anyone has built anything there. The first world isn't touched.
+
+```
+cd ~/luanti
+SEED=$(grep '^seed' data/worlds/world/map_meta.txt | head -1 | sed 's/.*= *//')
+echo "seed is $SEED"
+docker compose stop luanti2
+rm -rf data2/worlds/world
+printf '\nfixed_map_seed = %s\n' "$SEED" >> data2/main-config/minetest.conf
+docker compose start luanti2
+sleep 45
+docker compose stop luanti2
+sed -i '' 's/^creative_mode = false/creative_mode = true/; s/^enable_damage = true/enable_damage = false/' data2/worlds/world/world.mt
+docker compose start luanti2
+sleep 30
+docker compose logs luanti2 | tail -3
+```
+
+The `echo` line prints the seed so you can see it worked. Accounts in the second world are deleted with it, so join as `teacher` again and run `/grantme all` and `/time 6000`.
+
 ## Keep 3rd period out of your first world
 
 Luanti remembers the last server a Mac joined, so a Mac that was on port 30000 in an earlier period may fill in 30000 again. The surest way to stop students from joining the first world is to turn that server off while the new class is in the room. Its world is saved, so nothing is lost.
