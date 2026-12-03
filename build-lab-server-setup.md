@@ -6,14 +6,14 @@ permalink: /build-lab-server-setup/
 
 <!-- DRAFT NOTES (delete before publishing)
 Companion to /2026/12/02/egaming-build-lab.html. Steps 1-6 were run end to end on an Apple Silicon Mac: the container starts, loads VoxeLibre
-0.92.4 on Luanti 5.18.0 and listens on UDP 30000. NOT tested: joining from a client, the pmset and firewall steps, the backup and restore
+0.92.4 on Luanti 5.15.0 and listens on UDP 30000. NOT tested: joining from a client, the pmset and firewall steps, the backup and restore
 commands, and adding mods. Docker Desktop licensing for a school district is not something I checked. -->
 
 How to get the [Build Lab](/2026/12/02/egaming-build-lab.html) server running on one Mac with Docker, copy and paste. About 20 minutes, most of it downloads.
 
 You need: a Mac on the classroom network (wired is best), an admin password, and the student Macs on the same network. Everything below runs in Terminal.
 
-**Versions matter.** The client and the server must be the same Luanti version, or students get "protocol version mismatch" and can't join. This page pins the server to 5.18.0 because that is what `brew install --cask luanti` installed at the time of writing. Check `brew info --cask luanti` and change the tag in step 4 if it has moved.
+**Versions matter.** The client and the server must be the same Luanti version, or students get "protocol version mismatch" and can't join. This page pins the server to 5.15.0 to match the client our IT installs on the student Macs. Find the client's version in Luanti's About screen (or ask IT), and if it ever changes, change the tag in step 4 to match.
 
 ## 1. Install Docker
 
@@ -56,7 +56,7 @@ The checksum should start with `6215d4da`. The last command should print `minecl
 cat > compose.yaml <<'EOF'
 services:
   luanti:
-    image: lscr.io/linuxserver/luanti:5.18.0
+    image: lscr.io/linuxserver/luanti:5.15.0
     container_name: luanti
     environment:
       - PUID=1000
@@ -140,15 +140,11 @@ If macOS asks whether to let Docker accept incoming connections, click Allow.
 
 ## 8. Connect a student Mac
 
-On each student Mac:
-
-```
-brew install --cask luanti
-```
+The student Macs already have Luanti installed by IT (5.15.0). If you're setting up a Mac yourself, install the same version as the server; the default `brew install --cask luanti` gives the newest, which won't match.
 
 Open Luanti, go to the Join Game tab, and enter the server address, port `30000`, and a name and password. The first time a name connects, Luanti asks to confirm the password and creates the account. Names are first name plus last initial, as in the main post.
 
-Don't update the client Macs without updating the server to the same version first.
+Don't update the client Macs without updating the server to the same version first. Pushed updates from IT are the likeliest way this breaks, so ask them to tell you before they change the Luanti version.
 
 ## Everyday commands
 
@@ -165,9 +161,50 @@ Run these from `~/luanti`.
 
 For a nightly backup without stopping the server, copy `data/worlds` with cron. A copy taken mid-write can be inconsistent, so test restoring one before you rely on it.
 
-## Upgrading
+## When the client version changes
 
-Pick the new version, change the tag in `compose.yaml`, install the same version on every client, then run `docker compose pull && docker compose up -d`. Do the clients and the server on the same day.
+The server has to match the student Macs. If IT upgrades or downgrades Luanti on the clients (or you move to a different set of Macs), change the server to match. Do this before the next class, not during it.
+
+**1. Find the two versions.**
+
+- Client: open Luanti and look at the About tab (or ask IT what they deployed).
+- Server: `cd ~/luanti && docker compose logs | grep -m1 "___"` prints the banner line ending in the server's version. The tag in `compose.yaml` is the other place to look.
+
+If they match, there's nothing to do. If a student sees "protocol version mismatch", this is why.
+
+**2. Check that a server image exists for the client's version.**
+
+```
+docker manifest inspect lscr.io/linuxserver/luanti:5.15.0 > /dev/null && echo yes || echo no
+```
+
+Put the client's exact version in place of `5.15.0`. If it prints `no`, the image isn't published under that tag. Look at the tags list on [the image's GitHub releases](https://github.com/linuxserver/docker-luanti/releases) for the closest one, and ask IT whether the client can move to a version that has a matching image.
+
+**3. Back up the world first.**
+
+```
+docker compose stop
+tar czf ~/luanti-backup-$(date +%F).tgz data
+```
+
+**4. Change the tag and restart.**
+
+```
+sed -i '' 's/luanti:[0-9.]*/luanti:NEWVERSION/' compose.yaml
+docker compose pull
+docker compose up -d
+docker compose logs | grep -m1 "___"
+```
+
+Replace `NEWVERSION` with the client's version, for example `5.15.0`. The last line should now show it. Join from one student Mac to confirm before anyone else tries.
+
+**Going to a newer version is normally safe.** Luanti upgrades an existing world when the newer server opens it.
+
+**Going to an older version is not.** A world last opened by a newer Luanti can fail to load or behave oddly in an older one. If IT rolls the clients back, restore a backup taken before the newer version first touched the world, or delete `data/worlds` and start over. Keep a dated backup before every version change for this reason.
+
+**5. Check the game and mods still fit.** VoxeLibre 0.92.4 requires Luanti 5.10 or newer, so any client from 5.10 up works with it. If you ever install a newer VoxeLibre, check its minimum Luanti version on its ContentDB page before upgrading it, and the same for each mod. A mod that needs a newer Luanti than your clients have will fail to load, and the log will say so.
+
+**If IT upgrades clients on a schedule,** ask them to tell you the version and the date, and set a calendar reminder to run the steps above that same week. Updating the server without being asked by anyone is the other way to break it: the pinned tag means `docker compose pull` won't change versions on its own, which is the point.
 
 ## When it doesn't work
 

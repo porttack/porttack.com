@@ -288,7 +288,7 @@ Run these as separate containers with separate world directories, so a crashed m
 ```yaml
 services:
   luanti:
-    image: lscr.io/linuxserver/luanti:5.18.0   # PIN. Must match clients exactly.
+    image: lscr.io/linuxserver/luanti:5.15.0   # PIN. Must match clients exactly.
     container_name: luanti
     environment: [PUID=1000, PGID=1000, TZ=America/Los_Angeles, "CLI_ARGS=--gameid mineclone2"]
     volumes:
@@ -298,7 +298,7 @@ services:
     restart: unless-stopped
 
   sandbox:
-    image: lscr.io/linuxserver/luanti:5.18.0   # same pin
+    image: lscr.io/linuxserver/luanti:5.15.0   # same pin
     container_name: luanti-sandbox
     environment: [PUID=1000, PGID=1000, TZ=America/Los_Angeles]
     volumes:
