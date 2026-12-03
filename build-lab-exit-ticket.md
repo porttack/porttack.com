@@ -13,7 +13,8 @@ Eventually this belongs in learn. -->
   .et-head { display: flex; flex-wrap: wrap; gap: 0.6em 2em; margin-bottom: 1em; }
   .et-rate { font-size: 1.3em; letter-spacing: 0.6em; margin: 0.4em 0 0.2em; }
   .et-rate-labels { display: flex; justify-content: space-between; max-width: 28em; font-size: 0.9em; }
-  @media print { nav, header, footer, .site-header, .site-footer { display: none !important; } }
+  @page { margin: 0.5in; }
+  @media print { .page-content, .wrapper { padding-top: 0 !important; padding-bottom: 0 !important; } nav, header, footer, .site-header, .site-footer { display: none !important; } }
 </style>
 
 ## Exit ticket: Build Lab, Day 1

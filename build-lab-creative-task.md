@@ -9,14 +9,16 @@ Student-facing print page for Day 1 (/build-lab-day-1/). Modeled on the requirem
 teacher cues. Print on one or two sheets. Eventually this belongs in learn with the other worksheets. -->
 
 <style>
-  .ct-grid { height: 12em; border: 2px solid #333; margin: 0.4em 0 1em;
+  .ct-back { page-break-before: always; }
+  .ct-grid { height: 8em; border: 2px solid #333; margin: 0.4em 0 1em;
     background-image: linear-gradient(#bbb 1px, transparent 1px), linear-gradient(90deg, #bbb 1px, transparent 1px); background-size: 1.2em 1.2em; }
   .ct-two { display: flex; gap: 1em; }
   .ct-two > div { flex: 1; }
-  .ct-line { border-bottom: 1px solid #333; height: 2em; margin: 0.2em 0 0.6em; }
+  .ct-line { border-bottom: 1px solid #333; height: 1.8em; margin: 0.2em 0 0.5em; }
   .ct-check { list-style: none; padding-left: 0; }
-  .ct-check li { margin: 0.5em 0; }
-  @media print { table, .ct-two { page-break-inside: avoid; } nav, header, footer, .site-header, .site-footer { display: none !important; } }
+  .ct-check li { margin: 0.25em 0; }
+  @page { margin: 0.5in; }
+  @media print { .page-content, .wrapper { padding-top: 0 !important; padding-bottom: 0 !important; } .ct-back h2 { margin: 0.6em 0 0.3em; } .ct-back p { margin: 0.4em 0; } table, .ct-two { page-break-inside: avoid; } nav, header, footer, .site-header, .site-footer { display: none !important; } }
 </style>
 
 **My name in the game:** ____________________  **My class number:** ________  **My pod (my number and the 3 near it):** ____________________
@@ -48,6 +50,8 @@ Your build must:
 **The one true thing my build shows:**
 
 <div class="ct-line"></div>
+
+<div class="ct-back" markdown="1">
 
 ## Plan it first
 
@@ -93,4 +97,5 @@ Walk all the way around your build before you say you're done.
 Change one thing to make your build better, and write what you changed and why. Then visit your pod's builds and notice one specific choice someone made.
 
 <div class="ct-line"></div>
-<div class="ct-line"></div>
+
+</div>
