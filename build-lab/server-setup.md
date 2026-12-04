@@ -271,6 +271,29 @@ docker compose start
 - In class: `/whitelist add NAME` adds someone, and `/whitelist` shows the list.
 - Accounts that already exist, from earlier tests, aren't deleted. They just can't join unless their names are listed.
 
+## Lua coding blocks (optional)
+
+The Luacontroller is a block students program in Lua inside the game. VoxeLibre already includes its own copy of Mesecons (buttons, pressure plates, doors, pistons, note blocks), but not the Luacontroller. Do **not** install the full Mesecons package from ContentDB. It uses the same mod names as VoxeLibre's copy and will clash. Install only two folders from it, which is all the Luacontroller needs.
+
+I tested that the server starts with these two folders on the 5.15.0 image and that the Luacontroller blocks register. I haven't placed or programmed one from a client yet, so try that before relying on it.
+
+```
+cd ~/luanti
+curl -L -o /tmp/mesecons.zip https://cdn.content.luanti.org/uploads/ba03802a66.zip
+unzip -q -o /tmp/mesecons.zip -d /tmp/mesecons
+cp -R /tmp/mesecons/mesecons/mesecons_luacontroller data/mods/
+cp -R /tmp/mesecons/mesecons/mesecons_gamecompat data/mods/
+echo "load_mod_mesecons_luacontroller = true" >> data/worlds/world/world.mt
+echo "load_mod_mesecons_gamecompat = true" >> data/worlds/world/world.mt
+docker compose restart luanti
+sleep 30
+docker compose logs luanti | tail -5
+```
+
+For the second world, use `data2`, `data2/worlds/world/world.mt` and `luanti2`. The restart disconnects everyone in that world.
+
+To try it, join as `teacher`, open the creative inventory with `I`, and search for "Luacontroller". Place one, right-click it to open the code window, and type `port.a = true`. A lamp or door wired to port A should react.
+
 ## What this doesn't do yet
 
 This gets a working server. It does not yet give each student a protected plot or install WorldEdit and the Lua blocks. Restricting who can join to a class list is the optional section above. Those are mods: download each from [ContentDB](https://content.luanti.org), unzip it into `data/mods/`, and enable it with a `load_mod_<name> = true` line in `data/worlds/world/world.mt`. The mods the plan uses are `areas`, `whitelist`, `worldedit` and `mesecons`. They are listed with their purposes in [Appendix A of the main post](/build-lab/#appendix-a-technical-setup).

@@ -1,6 +1,6 @@
 ---
 layout: post
-title: "Teaching Teamwork in a Self-Hosted Minecraft-Style Game"
+title: "A Self-Hosted Minecraft-Style Game for Teamwork, Creativity and Coding"
 categories: draft
 label: Unit Plan
 lesson_category: sel
@@ -32,10 +32,18 @@ Every session has a posted goal about a social skill, a constrained challenge, a
 
 No, and it's a fair question. Take away the structure and it would be a game period. The building is never open-ended, and every session has something to write and something to show to other people.
 
-## For administrators
+## Why not Minecraft Education
+
+Before we started, my students asked me to just give them Minecraft. I looked at Minecraft Education first. It needs Microsoft accounts and we're a Google district, and it costs about $5 per student each year. When I installed the current version on my own hardware, it wouldn't load its content library, on the school network or off it. So I used a free engine that we host ourselves. Once students were in, they stopped asking. Another teacher asked me what else it can do.
+
+## Where the coding comes in
+
+The same world can teach computer science. The game already has wiring in the style of Minecraft's redstone, and a free add-on called the Mesecons Luacontroller adds a programmable block. Students write real Lua code inside the game, and it controls things they've wired up: buttons and pressure plates on one side, doors, pistons and note blocks on the other. A door that opens when someone steps on a plate, waits five seconds, and closes again takes events, timers, conditionals and state. That's the same input, logic and output thinking my students use with micro:bits and ESP32s, except now it lives in a world they already care about. The code runs in a sandbox on our server with limits on time and memory, so a student's program can control their own build but can't reach anything else.
+
+## Cost, student data and safety
 
 - **Cost:** nothing. The software is free and open source (Luanti, with a Minecraft-style game on top). It runs on computers I already have in my classroom.
-- **Student data:** there are no accounts, no student email addresses and no vendor. The server is on our school network and is not published anywhere. Self-hosting removes most of the usual vendor questions, but the district still owns the data, so I'd confirm the details with the district's records officer before relying on that.
+- **Student data:** students log in to our own server with a username (first name and last initial) and a password. There are no student email addresses, no outside accounts and no vendor. The server is on our school network and is not published anywhere. Self-hosting removes most of the usual vendor questions, but the district still owns the data, so I'd confirm the details with the district's records officer before relying on that.
 - **Safety:** in-game text chat is off, and students talk out loud in the room. The server records who placed and removed blocks, so damage is traceable and can be undone.
 - **Standards:** the work maps to social-emotional learning (CASEL and California's Transformative SEL), California computer science standards for grades 6 to 8, speaking and listening, and the career pathways it feeds. The details are below.
 

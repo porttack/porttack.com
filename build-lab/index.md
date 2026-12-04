@@ -307,7 +307,7 @@ services:
 
 Set `port = 30001` in the sandbox's own config (in this image that's `main-config/minetest.conf` inside the data folder). The compose file's `CLI_ARGS` selects VoxeLibre, which you download into the data folder's `games/` directory; the Mac page has the commands. Version parity between client and server is the number one failure mode, so pin the image tag, then pin the client and exclude it from auto-update.
 
-**Mods**, all from ContentDB: `areas` (per-student plot protection, load-bearing for the whole design), `whitelist` (roster-only access), `xban2`, `worldedit` (builds the plot grid and becomes unit 13 and 14 content), and `mesecons` (includes the Luacontroller for units 15 and 16). Minetest Game is no longer bundled, so install VoxeLibre.
+**Mods**, all from ContentDB: `areas` (per-student plot protection, load-bearing for the whole design), `whitelist` (roster-only access), `xban2`, `worldedit` (builds the plot grid and becomes unit 13 and 14 content), and the Luacontroller module from Jeija's Mesecons (for units 15 and 16). VoxeLibre already includes its own cut-down copy of Mesecons, so don't install the whole Mesecons package from ContentDB, which would clash with it. Install only the `mesecons_luacontroller` and `mesecons_gamecompat` folders; the [setup page](/build-lab/server-setup/#lua-coding-blocks-optional) has the commands. Minetest Game is no longer bundled, so install VoxeLibre.
 
 **minetest.conf** for the lab:
 
@@ -360,7 +360,7 @@ The middle school version is four sessions inside a game. The high school versio
 
 ### Middle school: the Mesecons Luacontroller
 
-Mesecons is Luanti's redstone equivalent. The Luacontroller is a placeable block you program in Lua through an in-game window. It has four ports (A, B, C, D), an event model and a small persistent memory table, and it's sandboxed so a student can't crash the server with it. It's event-driven rather than top-to-bottom, which is closer to how most real code behaves. Feedback is physical, since a lamp lights or it doesn't. And the programs are three to eight lines, so a sixth grader can find a bug.
+Mesecons is Luanti's redstone equivalent, and VoxeLibre already has a version of it for buttons, pressure plates, doors, pistons and note blocks. The Luacontroller, a placeable block you program in Lua through an in-game window, is a separate module you add. It has `pin` (inputs), `port` (outputs), `event`, `mem` and `interrupt`, and it runs in a sandbox with limits on execution time and memory. It has four ports (A, B, C, D), an event model and a small persistent memory table, and it's sandboxed so a student can't crash the server with it. It's event-driven rather than top-to-bottom, which is closer to how most real code behaves. Feedback is physical, since a lamp lights or it doesn't. And the programs are three to eight lines, so a sixth grader can find a bug.
 
 Before any Lua, two sessions of WorldEdit as a command language (`//pos1`, `//pos2`, `//set stone`, `//sphere 8 glass`, `//copy`, `//paste`). It has arguments, coordinates and composition, with no syntax errors yet. Grant WorldEdit only inside team plots.
 
