@@ -1,16 +1,18 @@
 ---
 layout: page
 title: "Build Lab Server Setup on a Mac"
-permalink: /build-lab-server-setup/
+permalink: /build-lab/server-setup/
+redirect_from:
+  - /build-lab-server-setup/
 ---
 
 <!-- DRAFT NOTES (delete before publishing)
 UPDATE: the first version of this page had not been played in. Mobs, night and a creative mode that only works after restart were missing and have been added. Still unverified in-game: creative_mode behavior, that mobs_spawn=false stops all hostile mobs, and time_speed=0.
-Companion to /2026/12/02/egaming-build-lab.html. Steps 1-6 were run end to end on an Apple Silicon Mac: the container starts, loads VoxeLibre
+Companion to /build-lab/. Steps 1-6 were run end to end on an Apple Silicon Mac: the container starts, loads VoxeLibre
 0.92.4 on Luanti 5.15.0 and listens on UDP 30000. NOT tested: joining from a client, the pmset and firewall steps, the backup and restore
 commands, and adding mods. Docker Desktop licensing for a school district is not something I checked. -->
 
-How to get the [Build Lab](/2026/12/02/egaming-build-lab.html) server running on one Mac with Docker, copy and paste. About 20 minutes, most of it downloads.
+How to get the [Build Lab](/build-lab/) server running on one Mac with Docker, copy and paste. About 20 minutes, most of it downloads.
 
 You need: a Mac on the classroom network (wired is best), an admin password, and the student Macs on the same network. Everything below runs in Terminal.
 
@@ -168,9 +170,9 @@ Do this with two Macs, one as `teacher` and one as a plain student name like `Te
 
 If any of these fails, don't run the class on it yet.
 
-A second class can have its own world on the same Mac; see [a second world for another class](/build-lab-second-world/). For the first lesson itself, see the [Day 1 run sheet](/build-lab-day-1/).
+A second class can have its own world on the same Mac; see [a second world for another class](/build-lab/second-world/). For the first lesson itself, see the [Day 1 run sheet](/build-lab/day-1/).
 
-All of the commands on this page, ready to copy, are on [one plain page](/build-lab-commands/).
+All of the commands on this page, ready to copy, are on [one plain page](/build-lab/commands/).
 
 ## Everyday commands
 
@@ -271,6 +273,6 @@ docker compose start
 
 ## What this doesn't do yet
 
-This gets a working server. It does not yet give each student a protected plot or install WorldEdit and the Lua blocks. Restricting who can join to a class list is the optional section above. Those are mods: download each from [ContentDB](https://content.luanti.org), unzip it into `data/mods/`, and enable it with a `load_mod_<name> = true` line in `data/worlds/world/world.mt`. The mods the plan uses are `areas`, `whitelist`, `worldedit` and `mesecons`. They are listed with their purposes in [Appendix A of the main post](/2026/12/02/egaming-build-lab.html#appendix-a-technical-setup).
+This gets a working server. It does not yet give each student a protected plot or install WorldEdit and the Lua blocks. Restricting who can join to a class list is the optional section above. Those are mods: download each from [ContentDB](https://content.luanti.org), unzip it into `data/mods/`, and enable it with a `load_mod_<name> = true` line in `data/worlds/world/world.mt`. The mods the plan uses are `areas`, `whitelist`, `worldedit` and `mesecons`. They are listed with their purposes in [Appendix A of the main post](/build-lab/#appendix-a-technical-setup).
 
 Until `areas` is installed, anyone can build anywhere, so run the first pilot with the plots spaced far apart as described in the post.

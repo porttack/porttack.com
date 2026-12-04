@@ -1,7 +1,9 @@
 ---
 layout: page
 title: "Build Lab Exit Ticket: Day 1"
-permalink: /build-lab-exit-ticket/
+permalink: /build-lab/exit-ticket/
+redirect_from:
+  - /build-lab-exit-ticket/
 ---
 
 <!-- DRAFT NOTES (delete before publishing)

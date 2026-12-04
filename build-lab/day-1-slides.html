@@ -1,6 +1,8 @@
 ---
 title: "Build Lab Day 1: Slides"
-permalink: /build-lab-day-1-slides/
+permalink: /build-lab/day-1-slides/
+redirect_from:
+  - /build-lab-day-1-slides/
 ---
 <!doctype html>
 <html lang="en">
@@ -958,7 +960,7 @@ function App() {
     return (
       <div className="app">
         <div className="toolbar">
-          <a className="back-link" href="/build-lab-day-1/">&larr; Build Lab Day 1 run sheet</a>
+          <a className="back-link" href="/build-lab/day-1/">&larr; Build Lab Day 1 run sheet</a>
           <div className="spacer"></div>
           <button onClick={() => setMode("deck")}>Back to slides (Esc)</button>
           <button onClick={() => window.print()}>Print</button>
@@ -983,7 +985,7 @@ function App() {
         </div>
       )}
       <div className="toolbar">
-        <a className="back-link" href="/build-lab-day-1/">&larr; Build Lab Day 1 run sheet</a>
+        <a className="back-link" href="/build-lab/day-1/">&larr; Build Lab Day 1 run sheet</a>
         <div className="spacer"></div>
         <button onClick={prev} disabled={index === 0}>&larr; Prev</button>
         <span className="counter">{index + 1} / {SLIDES.length}</span>

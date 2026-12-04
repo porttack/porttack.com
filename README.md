@@ -11,6 +11,7 @@ Standard Jekyll layout:
 - `_includes/` — shared partials (`header.html`, `footer.html`, `youtube.html`, `google-analytics.html`)
 - `_posts/` — published blog posts (date-prefixed Markdown)
 - `_drafts/` / `drafts/` — unpublished/in-progress posts
+- `build-lab/` — the Build Lab (self-hosted Minecraft-style game for teamwork): `index.md` is the full plan at `/build-lab/`, and the run sheet, slides, printables, server setup pages and the server mod (`build-lab/mod/classroom/`) live alongside it. The short blog post is `_posts/2026-12-02-egaming-build-lab.md`. Old root addresses (`/build-lab-day-1/` and so on) redirect here.
 - `assets/main.scss` — site styles (imports the minima theme)
 - `docs/assets/images/` — images referenced from pages and posts
 - `.well-known/webfinger` — Fediverse identity verification (`@ericbrown@hachyderm.io`)

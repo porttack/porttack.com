@@ -1,18 +1,20 @@
 ---
 layout: page
 title: "Build Lab Day 1: Teacher Run Sheet"
-permalink: /build-lab-day-1/
+permalink: /build-lab/day-1/
+redirect_from:
+  - /build-lab-day-1/
 ---
 
 <!-- DRAFT NOTES (delete before publishing)
 Written from the conversation of 2026-12-02 and 2026-12-03 for a first run with about 50 to 60 students in 110 minutes. Nothing here has been run with students.
 - The enforcement ladder avoids taking the lab away as a punishment, to match the post's rule that the lab is never a reward or a punishment. Your call.
-- One spot per student from the computer number on the Mac (X = number times 20, Z set per class group), on /build-lab-day-1-spots/. Two periods in one room need different Z values.
+- One spot per student from the computer number on the Mac (X = number times 20, Z set per class group), on /build-lab/spots/. Two periods in one room need different Z values.
   I don't know what the terrain is along those coordinates at Y 150. Teleport there yourself first.
 - Everyone gets the teleport privilege so they can reach a spot in seconds. Flying alone is slow (about 4 blocks a second, as far as I can tell from the
   default settings). Teleport can also land them in rock or water. The whitelist moved out of Day 1 to the setup page, since you are doing it next week.
 - /grant teleport, /setpassword, /ban and /kick are built-in commands. Not tried on this server.
-- Printable student pages: /build-lab-creative-task/ and /build-lab-exit-ticket/. These, and the rest of this plan, should eventually move to learn.porttack.com. -->
+- Printable student pages: /build-lab/creative-task/ and /build-lab/exit-ticket/. These, and the rest of this plan, should eventually move to learn.porttack.com. -->
 
 <style>
   @media print {
@@ -21,18 +23,18 @@ Written from the conversation of 2026-12-02 and 2026-12-03 for a first run with 
   }
 </style>
 
-Part of the [Build Lab plan](/2026/12/02/egaming-build-lab.html). Written for 110 minutes with a class of under 20 (and a neighbor's class of about 30 in the same world), one spot each, on the Luanti server from the [setup page](/build-lab-server-setup/).
+Part of the [Build Lab plan](/build-lab/). Written for 110 minutes with a class of under 20 (and a neighbor's class of about 30 in the same world), one spot each, on the Luanti server from the [setup page](/build-lab/server-setup/).
 
-Slides for the room (44 slides, with your notes under each): [Day 1 slides](/build-lab-day-1-slides/). Press N for notes, or add `?outline=1` to the address for a printable outline.
+Slides for the room (44 slides, with your notes under each): [Day 1 slides](/build-lab/day-1-slides/). Press N for notes, or add `?outline=1` to the address for a printable outline.
 
-The server commands in one copy-and-paste place: [commands page](/build-lab-commands/).
+The server commands in one copy-and-paste place: [commands page](/build-lab/commands/).
 
 Print these pages:
 
 - This run sheet.
-- The [spot finder](/build-lab-day-1-spots/), one copy to show on the board and one for you.
-- The [creative task](/build-lab-creative-task/), one per student.
-- The [exit ticket](/build-lab-exit-ticket/), one per student (two fit on a sheet).
+- The [spot finder](/build-lab/spots/), one copy to show on the board and one for you.
+- The [creative task](/build-lab/creative-task/), one per student.
+- The [exit ticket](/build-lab/exit-ticket/), one per student (two fit on a sheet).
 
 ## The goal for today
 
@@ -213,4 +215,4 @@ Intel: the same lines with `x86_64` in the file name instead of `arm64`. It must
 
 ## Banning, and a whitelist for next week
 
-Luanti already has a ban list. `/ban NAME` bans a name and the Mac's address. `/ban` with no name lists who is banned, and `/unban NAME` lifts it. Use `/kick` first, since a ban can catch a shared Mac. The ban list is a blacklist of what you decide. A whitelist, which admits only a list of names, is a better fit for a class, and the steps are on the [setup page](/build-lab-server-setup/#roster-only-access-optional).
+Luanti already has a ban list. `/ban NAME` bans a name and the Mac's address. `/ban` with no name lists who is banned, and `/unban NAME` lifts it. Use `/kick` first, since a ban can catch a shared Mac. The ban list is a blacklist of what you decide. A whitelist, which admits only a list of names, is a better fit for a class, and the steps are on the [setup page](/build-lab/server-setup/#roster-only-access-optional).

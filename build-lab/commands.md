@@ -1,14 +1,16 @@
 ---
 layout: page
 title: "Build Lab: Commands to Copy and Paste"
-permalink: /build-lab-commands/
+permalink: /build-lab/commands/
+redirect_from:
+  - /build-lab-commands/
 ---
 
 <!-- DRAFT NOTES (delete before publishing)
-A plain page of the commands for the server Mac, so they can be copied from a browser there. Everything here is also explained on /build-lab-server-setup/
-and /build-lab-day-1/. Run each block in Terminal on the server Mac. -->
+A plain page of the commands for the server Mac, so they can be copied from a browser there. Everything here is also explained on /build-lab/server-setup/
+and /build-lab/day-1/. Run each block in Terminal on the server Mac. -->
 
-Every block below is meant to be copied into Terminal on the server Mac. The first line of each block, `cd ~/luanti`, puts you in the right folder. Explanations are on the [server setup page](/build-lab-server-setup/) and the [Day 1 run sheet](/build-lab-day-1/).
+Every block below is meant to be copied into Terminal on the server Mac. The first line of each block, `cd ~/luanti`, puts you in the right folder. Explanations are on the [server setup page](/build-lab/server-setup/) and the [Day 1 run sheet](/build-lab/day-1/).
 
 ## Turn on teleport for new accounts, then restart
 
@@ -95,7 +97,7 @@ docker compose start
 
 ## Classroom mod: freeze, lock, pause
 
-Install and test steps are on the [classroom mod page](/build-lab-classroom-mod/). Once installed, in the game as `teacher`:
+Install and test steps are on the [classroom mod page](/build-lab/classroom-mod/). Once installed, in the game as `teacher`:
 
 ```
 /freeze

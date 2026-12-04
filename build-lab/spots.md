@@ -1,18 +1,20 @@
 ---
 layout: page
 title: "Build Lab Day 1: Spot Finder"
-permalink: /build-lab-day-1-spots/
+permalink: /build-lab/spots/
+redirect_from:
+  - /build-lab-day-1-spots/
 ---
 
 <!-- DRAFT NOTES (delete before publishing)
-Part of /build-lab-day-1/. Replaces the earlier 64-spot grid. Spot = computer number times 20 for X, with Z set per class group. Computer numbers are the numbers on the Macs (1 to about 32). Teleport needs the teleport privilege,
+Part of /build-lab/day-1/. Replaces the earlier 64-spot grid. Spot = computer number times 20 for X, with Z set per class group. Computer numbers are the numbers on the Macs (1 to about 32). Teleport needs the teleport privilege,
 see the run sheet. NOT tried on the real server: what the terrain looks like at Y 150 along X 20 to 640, Z 50, 100 and 150. Strips are 20 east-west by 50 north-south, so a build can run about 16 by 40. -->
 
 <style>
   @media print { table { page-break-inside: avoid; } nav, header, footer, .site-header, .site-footer { display: none !important; } }
 </style>
 
-How students find their spot for [Build Lab Day 1](/build-lab-day-1/). Every Mac has a **computer number**, and a spot comes from that number.
+How students find their spot for [Build Lab Day 1](/build-lab/day-1/). Every Mac has a **computer number**, and a spot comes from that number.
 
 ## The rule
 

@@ -1,7 +1,9 @@
 ---
 layout: page
 title: "Build Lab: A Second World for Another Class"
-permalink: /build-lab-second-world/
+permalink: /build-lab/second-world/
+redirect_from:
+  - /build-lab-second-world/
 ---
 
 <!-- DRAFT NOTES (delete before publishing)
@@ -9,7 +11,7 @@ Copy-and-paste page for a second world (for example 3rd period) on the same serv
 in a scratch folder (with different port numbers, so it didn't touch a running server): the second server starts, loads VoxeLibre, and listens.
 NOT tested: joining the second server from a client. -->
 
-For a second class that should have its own world, so the first class's builds stay untouched. You need the [Mac server setup](/build-lab-server-setup/) finished first and your first server working.
+For a second class that should have its own world, so the first class's builds stay untouched. You need the [Mac server setup](/build-lab/server-setup/) finished first and your first server working.
 
 Students join the same IP address with port `30001` instead of `30000`. Accounts, builds and settings are completely separate from the first world, and both can run at the same time.
 
