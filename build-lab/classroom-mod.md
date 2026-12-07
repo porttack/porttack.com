@@ -76,15 +76,23 @@ AvaL 3 100
 - A name with no computer number can join but has no strip, so they can't build until you add one. In class, `/roster add EricB 7` does it in seconds.
 - The file is read again every time someone tries to join, so you can edit it without a restart.
 
-To make a starter list from your class (a file called `class.txt`, one full name per line, like `Eric Brown`), which gives names without computer numbers:
+To make the roster from a class list, put it in `~/luanti/class.txt`, one student per line: first name, last name or last initial, then the computer number. A line with no last name or initial, like `Ava 10`, is skipped and the command says so. This **replaces** the whole roster file. The same command is on the [commands page](/build-lab/commands/#build-the-roster-from-classtxt) for you to copy.
+
+```
+Eric Brown 7
+Emma N 10
+Maria De La Cruz 12
+```
+
+For the world on port 30001 (use `data` instead of `data2` for the world on 30000):
 
 ```
 cd ~/luanti
-tr -d '\r' < class.txt | awk 'NF>=2 {print toupper(substr($1,1,1)) tolower(substr($1,2)) toupper(substr($NF,1,1))}' > data/worlds/world/roster.txt
-sort data/worlds/world/roster.txt | uniq -d
+tr -d '\r' < class.txt | awk 'NF>=2 { comp=""; n=NF; if ($NF ~ /^[0-9]+$/) { comp=$NF; n=NF-1 } if (n<2) { print "NO LAST NAME, skipped: " $0 > "/dev/stderr"; next } name=toupper(substr($1,1,1)) tolower(substr($1,2)) toupper(substr($n,1,1)); print name (comp != "" ? " " comp : "") }' > data2/worlds/world/roster.txt
+cat data2/worlds/world/roster.txt
 ```
 
-The `uniq -d` line prints any name that would appear twice, such as two students who would both be `EricB`. Fix those by hand, for example `EricB2`.
+It writes `EricB 7`, `EmmaN 10` and `MariaC 12`, taking the last initial from the word before the number. Leave the numbers off if you don't know them yet and add them in class with `/roster add NAME 7`. Fix any duplicate names by hand, for example `EricB2`.
 
 Don't also run the separate `whitelist` mod. The roster does the same job.
 

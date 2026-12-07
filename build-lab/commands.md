@@ -67,6 +67,36 @@ The server owner doesn't automatically get teleport, bring, fly, rollback or tim
 
 It is saved with the account, so you don't repeat it.
 
+## Build the roster from class.txt
+
+Put the class list in `~/luanti/class.txt`, one student per line: first name, last name or last initial, then the computer number.
+
+```
+Eric Brown 7
+Emma N 10
+Maria De La Cruz 12
+```
+
+A line with no last name or initial, like `Ava 10`, is skipped, and the command prints a message about it. This **replaces** the whole roster file, so names you added by hand in the game are lost.
+
+For the world on port 30001 (`luanti2`):
+
+```
+cd ~/luanti
+tr -d '\r' < class.txt | awk 'NF>=2 { comp=""; n=NF; if ($NF ~ /^[0-9]+$/) { comp=$NF; n=NF-1 } if (n<2) { print "NO LAST NAME, skipped: " $0 > "/dev/stderr"; next } name=toupper(substr($1,1,1)) tolower(substr($1,2)) toupper(substr($n,1,1)); print name (comp != "" ? " " comp : "") }' > data2/worlds/world/roster.txt
+cat data2/worlds/world/roster.txt
+```
+
+For the world on port 30000 (`luanti`):
+
+```
+cd ~/luanti
+tr -d '\r' < class.txt | awk 'NF>=2 { comp=""; n=NF; if ($NF ~ /^[0-9]+$/) { comp=$NF; n=NF-1 } if (n<2) { print "NO LAST NAME, skipped: " $0 > "/dev/stderr"; next } name=toupper(substr($1,1,1)) tolower(substr($1,2)) toupper(substr($n,1,1)); print name (comp != "" ? " " comp : "") }' > data/worlds/world/roster.txt
+cat data/worlds/world/roster.txt
+```
+
+Both finish by printing the roster so you can check it. You don't need to restart anything.
+
 ## Check the server
 
 ```
