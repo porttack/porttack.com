@@ -7,9 +7,9 @@ redirect_from:
 ---
 
 <!-- DRAFT NOTES (delete before publishing)
-Source is in /build-lab/mod/classroom/ (init.lua, activity.lua, roster.lua, plots.lua, spots.lua, viewing.lua, mod.conf). Tested on the real 5.15.0 server image against a copy of the period 1 backup
+Source is in /build-lab/mod/classroom/ (init.lua, activity.lua, roster.lua, plots.lua, spots.lua, viewing.lua, limits.lua, mod.conf). Tested on the real 5.15.0 server image against a copy of the period 1 backup
 world: about 70 checks pass (roster refuses unlisted names and wrong capitals, staff are recognised from the real accounts, the edges of the plot to the block, invite and uninvite,
-lock beats plots, roster add and remove update roster.txt, refusals reach the activity log, address changes are noticed). NOT tested, because each needs a real connected player: freeze, the banner, /spot, /spotall, /visit, /gallery, /grade, /who, the activity log's JOIN and LEAVE lines, the staff alert for a new address, the "not your spot" message, whether VoxeLibre
+lock beats plots, roster add and remove update roster.txt, refusals reach the activity log, address changes are noticed). NOT tested, because each needs a real connected player: freeze, the banner, /spot, /spotall, /visit, /gallery, /grade, /who, the activity log's JOIN and LEAVE lines, the staff alert for a new address, the "not your spot" message, the real right-click on a blocked item, whether VoxeLibre
 honours the protection for every kind of placing and digging, and whether students without the shout privilege can use /invite and /spot. Try them with one student account first. -->
 
 A server mod for classroom control. It runs on the server only, so the student Macs need nothing installed. The source is short and readable, in [build-lab/mod/classroom](/build-lab/mod/classroom/init.lua).
@@ -25,6 +25,8 @@ Classes in separate worlds can all use Z = 50. Two classes in one world need row
 **Getting to a spot.** `/spot` sends a student to their plot, so they don't type coordinates or need the teleport privilege.
 
 **Looking at each other's work.** `/visit NAME` lets anyone go and look at a classmate's plot, and the plot stays protected, so looking is all they can do. `/gallery` is a gallery walk: each press sends every student to the next classmate's plot, so the whole class moves through the room's builds together. `/grade` is for you: it takes you to each student's plot in turn, with the student's name and a count, so you can walk the class and grade.
+
+**Items students can't use.** Students can't place or use spawn eggs, TNT or the lava bucket. These are the things that fill a world with mobs, flames and lava and slow the server down. Staff are exempt. The list is a setting, `classroom_blocked_items`, in `data/main-config/minetest.conf`. The default is `group:spawn_egg, mcl_tnt:tnt, mcl_buckets:bucket_lava`, and a `group:` entry means every item in that group. Set it to `none` to block nothing. It stops a student's own placing and using. It doesn't stop a machine, so a dispenser wired up with redstone can still fire an egg.
 
 **Who's on, and who was.** The mod keeps a log of every join, leave and refusal with the network address each came from. If a student's name turns up from an address it hasn't used before, any staff member online gets an alert. `/who` shows who is on now.
 
@@ -103,7 +105,7 @@ Run on the server Mac. This is for the world on port 30000. Use `data2` and `lua
 ```
 cd ~/luanti
 mkdir -p data/mods/classroom
-for f in init.lua activity.lua roster.lua plots.lua spots.lua viewing.lua mod.conf; do
+for f in init.lua activity.lua roster.lua plots.lua spots.lua viewing.lua limits.lua mod.conf; do
   curl -L -o data/mods/classroom/$f https://porttack.com/build-lab/mod/classroom/$f
 done
 grep -q "load_mod_classroom" data/worlds/world/world.mt || echo "load_mod_classroom = true" >> data/worlds/world/world.mt
@@ -122,7 +124,7 @@ For the second world:
 ```
 cd ~/luanti
 mkdir -p data2/mods/classroom
-for f in init.lua activity.lua roster.lua plots.lua spots.lua viewing.lua mod.conf; do
+for f in init.lua activity.lua roster.lua plots.lua spots.lua viewing.lua limits.lua mod.conf; do
   curl -L -o data2/mods/classroom/$f https://porttack.com/build-lab/mod/classroom/$f
 done
 grep -q "load_mod_classroom" data2/worlds/world/world.mt || echo "load_mod_classroom = true" >> data2/worlds/world/world.mt
@@ -134,6 +136,18 @@ The restart disconnects everyone in that world, so do it between classes. To con
 **Before you turn the roster on,** make sure `teacher` and any other staff can still get in. The server owner (`name = teacher` in the config) always can. Another teacher needs the `server` privilege on an account that already exists.
 
 **Accounts from earlier classes.** Anyone who already has an account but isn't on the roster is refused after you add the file. That includes test accounts. Add them with `/roster add NAME` if you need them.
+
+## Settings
+
+These all go in `data/main-config/minetest.conf` (or `data2/...`), and need a restart of that world.
+
+| Setting | Default | What it does |
+|---|---|---|
+| `classroom_default_z` | 50 | The class row for roster lines with no Z. |
+| `classroom_plot_width` | 20 | How wide a plot is, and the spacing between computer numbers. |
+| `classroom_plot_length` | 100 | How long a plot is. |
+| `classroom_plots` | true | Set to `false` to switch plots off, for a world where students need to dig anywhere, such as a [survival world](/build-lab/survival-world/). The roster, the lock and the other tools still work. |
+| `classroom_blocked_items` | spawn eggs, TNT, lava bucket | Items students can't place or use. `none` blocks nothing. |
 
 ## Gallery walk and grading
 
@@ -173,7 +187,8 @@ None of this has been used by a real student yet. Before class, join as `teacher
 6. **Freeze and pause.** `/freeze` should hold the student in place. `/pause` should add a banner. `/resume` should undo both.
 7. **Who is on.** As teacher, type `/who` and `/activity 10`. You should see the student, the address and the joins. Then join as the same student name from a different Mac. You should get an alert about a new address.
 8. **Gallery and grading.** With two or more students on the roster, `/lock`, then `/gallery`. Each student should land at the next classmate's plot. Try `/gallery stop`. Then, as teacher, try `/grade`, `/grade next` and `/grade list`.
-9. **TNT, spawn eggs, and anything unusual.** Try placing them outside your plot. If one gets through, tell me which.
+9. **Blocked items.** As a student, find a spawn egg, TNT and a lava bucket in your inventory (press `I` and search) and try to place each one. You should get "That item is not allowed in this class." As teacher, the same items should work.
+10. **Anything unusual.** If you find another way to flood the world with something, tell me which.
 
 If any step doesn't work, tell me what you saw and I'll fix it.
 

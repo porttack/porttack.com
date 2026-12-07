@@ -146,6 +146,10 @@ Accounts aren't shared between worlds, so do this again here. Join with the serv
 - **Z:** since this is a separate world, 3rd period can use Z = 50 again. Put it on the board.
 - Everything else is the same: names, rules, spots, the teleport command.
 
+## A survival world for free time
+
+For a change of pace there's a separate survival world with no plots, on port 30002. It's on [its own page](/build-lab/survival-world/), so your graded worlds aren't touched.
+
 ## Keeping both
 
 - `docker compose ps` should list `luanti` and `luanti2`.

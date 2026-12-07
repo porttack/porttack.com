@@ -7,8 +7,9 @@
 --
 -- Two classes in one world need rows at least 100 apart (for example z = 50 and
 -- z = 150), or their plots overlap. Classes in separate worlds can all use z = 50.
--- Settings (in minetest.conf): classroom_plot_width (default 20) and
--- classroom_plot_length (default 100).
+-- Settings (in minetest.conf): classroom_plot_width (default 20),
+-- classroom_plot_length (default 100), and classroom_plots = false to switch plots
+-- off (for a free-build or survival world where students need to dig anywhere).
 --
 -- A student can let one classmate build in their plot with /invite NAME, and take it
 -- back with /uninvite NAME. Invitations are forgotten when the server restarts.
@@ -16,6 +17,7 @@
 return function(C)
 	local WIDTH = tonumber(core.settings:get("classroom_plot_width")) or 20
 	local LENGTH = tonumber(core.settings:get("classroom_plot_length")) or 100
+	local plots_on = core.settings:get_bool("classroom_plots", true)
 
 	-- The plot (a list of one rectangle) for a roster entry. Empty if the student
 	-- has no computer number yet.
@@ -44,8 +46,8 @@ return function(C)
 
 	-- True if the player may place or dig at pos.
 	function C.can_build(pos, name)
-		if not C.roster_active() then
-			return true -- no roster, no plots
+		if not plots_on or not C.roster_active() then
+			return true -- plots switched off, or no roster, so no plots
 		end
 		if C.is_staff(name) then
 			return true

@@ -97,6 +97,28 @@ cat data/worlds/world/roster.txt
 
 Both finish by printing the roster so you can check it. You don't need to restart anything.
 
+## Lower the mob limits
+
+VoxeLibre allows up to 500 mobs at once, which can slow a server badly if students spawn a lot of them. These lower the limits, so there are at most 40 in the world and 8 per player. They replace any older limit lines, so you can run them more than once. I haven't tested whether the limits also stop mobs made with spawn eggs. The classroom mod blocks the eggs themselves, which covers that case.
+
+```
+cd ~/luanti
+sed -i '' '/^mcl_mob_cap_/d' data/main-config/minetest.conf
+printf 'mcl_mob_cap_total = 40\nmcl_mob_cap_hostile = 10\nmcl_mob_cap_non_hostile = 30\nmcl_mob_cap_player = 8\n' >> data/main-config/minetest.conf
+docker compose restart luanti
+```
+
+For the world on port 30001, the same with `data2` and `luanti2`:
+
+```
+cd ~/luanti
+sed -i '' '/^mcl_mob_cap_/d' data2/main-config/minetest.conf
+printf 'mcl_mob_cap_total = 40\nmcl_mob_cap_hostile = 10\nmcl_mob_cap_non_hostile = 30\nmcl_mob_cap_player = 8\n' >> data2/main-config/minetest.conf
+docker compose restart luanti2
+```
+
+Each restart disconnects everyone in that world, so do it between classes.
+
 ## Check the server
 
 ```
