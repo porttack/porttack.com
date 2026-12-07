@@ -1,33 +1,82 @@
 ---
 layout: page
-title: "Build Lab: Classroom Mod (freeze, lock, pause)"
+title: "Build Lab: Classroom Mod (roster, plots, spots, freeze, lock, pause)"
 permalink: /build-lab/classroom-mod/
 redirect_from:
   - /build-lab-classroom-mod/
 ---
 
 <!-- DRAFT NOTES (delete before publishing)
-Source is in /build-lab/mod/classroom/. Tested on the real 5.15.0 server image: the mod loads, all seven commands register, and the lock logic behaves (a student name
-is protected while locked, a blank name passes). NOT tested, because it needs a real connected player: the freeze itself (attaching a player to an invisible entity), the on-screen banner,
-and whether a locked player can still use VoxeLibre spawn eggs. Try /freeze and /lock with one student account first. -->
+Source is in /build-lab/mod/classroom/ (init.lua, activity.lua, roster.lua, plots.lua, spots.lua, mod.conf). Tested on the real 5.15.0 server image against a copy of the period 1 backup
+world: about 70 checks pass (roster refuses unlisted names and wrong capitals, staff are recognised from the real accounts, the edges of the plot to the block, invite and uninvite,
+lock beats plots, roster add and remove update roster.txt, refusals reach the activity log, address changes are noticed). NOT tested, because each needs a real connected player: freeze, the banner, /spot, /spotall, /who, the activity log's JOIN and LEAVE lines, the staff alert for a new address, the "not your spot" message, whether VoxeLibre
+honours the protection for every kind of placing and digging, and whether students without the shout privilege can use /invite and /spot. Try them with one student account first. -->
 
-A small server mod for classroom control. It adds commands for you, as the teacher, to hold students in place and to stop them placing or breaking blocks. It runs on the server only, so the student Macs need nothing installed. The source is short and readable, in [build-lab/mod/classroom/init.lua](/build-lab/mod/classroom/init.lua).
+A server mod for classroom control. It runs on the server only, so the student Macs need nothing installed. The source is short and readable, in [build-lab/mod/classroom](/build-lab/mod/classroom/init.lua).
 
 ## What it does
 
-| Command | What it does |
-|---|---|
-| `/freeze` | Holds every student in place. They can still look around. |
-| `/unfreeze` | Lets them move again. |
-| `/lock` | Stops students placing and digging blocks. |
-| `/unlock` | Lets them build again. |
-| `/pause` | Freeze and lock together, with a banner on every student's screen. |
-| `/resume` | Undoes `/pause`. |
-| `/classroom` | Shows whether it's frozen or locked, and how many students and staff are online. |
+**Who can join (roster).** Only names on your class list can join, so students can't create accounts of their own. A student on the list chooses their own password the first time they join. Staff can always join. If there's no list, anyone can join.
 
-Staff are never frozen or locked. **Staff means any account with the `server` privilege.** The server owner has it automatically. To make another teacher staff, run `/grant THEIRNAME server` (or `/grant THEIRNAME all`). Students don't have that privilege, so they can't run the commands.
+**Where students can build (plots).** Each student has one plot and can place and dig only there. A plot is 20 blocks wide (east and west) around X = computer number × 20, and 100 blocks long (north and south), centered on the class row Z. With the default row Z = 50, it runs from Z = 0 to Z = 99. The long direction gives advanced students room to build big. Everything else is off limits to a student: other students' plots, the spawn area, open ground. A student who tries gets a message, and nothing changes. Staff are never limited. Explosions and mods aren't affected, so keep `mcl_explosions_griefing = false`.
 
-Everything resets when the server restarts, so a restart always leaves the class unfrozen and unlocked.
+Classes in separate worlds can all use Z = 50. Two classes in one world need rows at least 100 apart, such as Z = 50 and Z = 150, or their plots overlap. You can change the size in `data/main-config/minetest.conf` with `classroom_plot_width` (default 20) and `classroom_plot_length` (default 100).
+
+**Getting to a spot.** `/spot` sends a student to their plot, so they don't type coordinates or need the teleport privilege.
+
+**Who's on, and who was.** The mod keeps a log of every join, leave and refusal with the network address each came from. If a student's name turns up from an address it hasn't used before, any staff member online gets an alert. `/who` shows who is on now.
+
+**Class control.** Freeze, lock and pause, as before.
+
+| Command | Who | What it does |
+|---|---|---|
+| `/roster` | staff | Show the class list. |
+| `/roster add NAME [computer [z]]` | staff | Add a name, with a computer number and a Z row if you know them. |
+| `/roster remove NAME` | staff | Take a name off the list. |
+| `/roster reload` | staff | Read `roster.txt` again after you edit it by hand. |
+| `/spot` | anyone | Go to your plot. |
+| `/spot NAME` | staff | Send one student to their plot. |
+| `/spotall` | staff | Send every student to their plot. |
+| `/who` | staff | Who is online, with addresses and how long. |
+| `/activity [n]` | staff | The last n joins, leaves and refusals. |
+| `/resetaddress NAME` | staff | Forget the addresses a name has used. |
+| `/invite NAME` | anyone | Let a classmate build in your plot. |
+| `/uninvite NAME` | anyone | Take that back. |
+| `/clearinvites` | staff | Forget every invitation. |
+| `/freeze`, `/unfreeze` | staff | Hold students in place, or let them move. |
+| `/lock`, `/unlock` | staff | Stop all student building, or allow it again. |
+| `/pause`, `/resume` | staff | Freeze and lock together, with a banner. |
+| `/classroom` | staff | Show whether it's frozen or locked, and who is online. |
+
+**Staff means any account with the `server` privilege.** The server owner has it automatically. To make another teacher staff, run `/grant THEIRNAME server` (or `/grant THEIRNAME all`). Freeze, lock and invitations reset when the server restarts. The roster and the plots come from the file, so they don't.
+
+## The roster file
+
+The list is a plain text file called `roster.txt` in the world folder. One student per line, with the computer number and, optionally, the Z row:
+
+```
+# name computer [z]
+EricB 7
+MariaC 12
+AvaL 3 100
+```
+
+- Names must match exactly, capital letters included. Lines starting with `#` are ignored.
+- Without a Z, the student gets the default row, 50. Change it with `classroom_default_z = 50` in `data/main-config/minetest.conf`. A class that shares the world but uses another row puts its Z on each line.
+- A name with no computer number can join but has no strip, so they can't build until you add one. In class, `/roster add EricB 7` does it in seconds.
+- The file is read again every time someone tries to join, so you can edit it without a restart.
+
+To make a starter list from your class (a file called `class.txt`, one full name per line, like `Eric Brown`), which gives names without computer numbers:
+
+```
+cd ~/luanti
+tr -d '\r' < class.txt | awk 'NF>=2 {print toupper(substr($1,1,1)) tolower(substr($1,2)) toupper(substr($NF,1,1))}' > data/worlds/world/roster.txt
+sort data/worlds/world/roster.txt | uniq -d
+```
+
+The `uniq -d` line prints any name that would appear twice, such as two students who would both be `EricB`. Fix those by hand, for example `EricB2`.
+
+Don't also run the separate `whitelist` mod. The roster does the same job.
 
 ## Install it
 
@@ -36,9 +85,15 @@ Run on the server Mac. This is for the world on port 30000. Use `data2` and `lua
 ```
 cd ~/luanti
 mkdir -p data/mods/classroom
-curl -L -o data/mods/classroom/init.lua https://porttack.com/build-lab/mod/classroom/init.lua
-curl -L -o data/mods/classroom/mod.conf https://porttack.com/build-lab/mod/classroom/mod.conf
+for f in init.lua activity.lua roster.lua plots.lua spots.lua mod.conf; do
+  curl -L -o data/mods/classroom/$f https://porttack.com/build-lab/mod/classroom/$f
+done
 grep -q "load_mod_classroom" data/worlds/world/world.mt || echo "load_mod_classroom = true" >> data/worlds/world/world.mt
+```
+
+Add your roster (see above), then restart:
+
+```
 docker compose restart luanti
 sleep 30
 docker compose logs luanti | tail -5
@@ -49,28 +104,44 @@ For the second world:
 ```
 cd ~/luanti
 mkdir -p data2/mods/classroom
-curl -L -o data2/mods/classroom/init.lua https://porttack.com/build-lab/mod/classroom/init.lua
-curl -L -o data2/mods/classroom/mod.conf https://porttack.com/build-lab/mod/classroom/mod.conf
+for f in init.lua activity.lua roster.lua plots.lua spots.lua mod.conf; do
+  curl -L -o data2/mods/classroom/$f https://porttack.com/build-lab/mod/classroom/$f
+done
 grep -q "load_mod_classroom" data2/worlds/world/world.mt || echo "load_mod_classroom = true" >> data2/worlds/world/world.mt
 docker compose restart luanti2
-sleep 30
-docker compose logs luanti2 | tail -5
 ```
 
-The restart disconnects everyone in that world, so do it between classes.
+The restart disconnects everyone in that world, so do it between classes. To confirm it loaded, join as `teacher`, press `T` and type `/roster`.
 
-To check it loaded, join as `teacher`, press `T`, and type `/classroom`. You should see "Frozen: no. Locked: no." If it says the command doesn't exist, the mod didn't load. Look at the log for the word `classroom`.
+**Before you turn the roster on,** make sure `teacher` and any other staff can still get in. The server owner (`name = teacher` in the config) always can. Another teacher needs the `server` privilege on an account that already exists.
 
-## Try it with one student first
+**Accounts from earlier classes.** Anyone who already has an account but isn't on the roster is refused after you add the file. That includes test accounts. Add them with `/roster add NAME` if you need them.
 
-You haven't used this on a real student yet. Before relying on it in class, join with a student account on a second Mac and check:
+## Logins, logs and shared passwords
 
-1. As `teacher`, type `/freeze`. The student shouldn't be able to walk, jump or fly, but can look around. `/unfreeze` should release them.
-2. Type `/lock`. The student shouldn't be able to place or break a block. `/unlock` should give it back.
-3. Type `/pause`. A banner should appear near the top of the student's screen. `/resume` should clear it.
-4. Try placing a VoxeLibre spawn egg or TNT while locked, to see whether lock blocks them.
+- **Two logins at once.** Luanti already refuses a second login under a name that is currently connected, and it logs the attempt as "tried to connect, but player with same name is already connected." You don't have to set anything up.
+- **What's recorded.** Luanti's own server log has a line for every join (with the address) and every leave. To see them, run `docker compose logs luanti | grep -E "joins game|leaves game|same name"`. The mod keeps a cleaner, permanent copy in the world folder at `data/worlds/world/activity.log`, with refusals and address changes added. In the game, `/activity 20` shows the last twenty lines and `/who` shows who is on now.
+- **Someone using another student's name.** A password can't be stopped from being shared, and the server can't see which student is at the keyboard. What the server can do is notice. If a name joins from an address it hasn't used before, the staff alert says so. A new address isn't proof, because a Mac can get a new address from the school network and a student can change seats. It tells you whom to ask. If it's a false alarm, `/resetaddress NAME` clears the history.
+- **While the real student is offline,** only a password stops someone else. That's why the norm "keep it to yourself" matters, and why you can reset a password with `/setpassword NAME newpassword` as soon as there's a doubt.
 
-If something doesn't work, tell me what you saw and I'll fix it.
+## Students no longer need to type coordinates
+
+With the roster in place, a student types `/spot` and lands in their plot. You can send the whole class at once with `/spotall`. This also means you can stop giving new accounts the `teleport` privilege. In `data/main-config/minetest.conf`, change the line to `default_privs = interact, fly` and restart. Students who already have `teleport` keep it, and you can take it back with `/revoke NAME teleport`.
+
+## Try it with student accounts first
+
+None of this has been used by a real student yet. Before class, join as `teacher` on one Mac and as a student on another, and check:
+
+1. **Roster.** Try to join with a name that isn't on the list. You should be refused, with a message about the class list. A listed name should get in and choose a password.
+2. **Spot.** As the student, type `/spot`. You should land high above your strip and fall to the ground. A student with no computer number gets a message telling them to ask the teacher.
+3. **Plots.** Place and break a block inside your plot. It should work. Walk outside it and try again. It should refuse, with a message saying it isn't your spot. Also try a spot about 80 blocks along the plot, which should work.
+4. **Invite.** From a second student, `/invite` the first. The first should now be able to build in the second's plot.
+5. **Lock.** As teacher, `/lock`. The student shouldn't be able to build anywhere, even in their own strip. `/unlock` should restore it.
+6. **Freeze and pause.** `/freeze` should hold the student in place. `/pause` should add a banner. `/resume` should undo both.
+7. **Who is on.** As teacher, type `/who` and `/activity 10`. You should see the student, the address and the joins. Then join as the same student name from a different Mac. You should get an alert about a new address.
+8. **TNT, spawn eggs, and anything unusual.** Try placing them outside your plot. If one gets through, tell me which.
+
+If any step doesn't work, tell me what you saw and I'll fix it.
 
 ## Taking it out
 
@@ -83,8 +154,10 @@ docker compose restart luanti
 
 ## How it works, briefly
 
-- **Freeze** attaches each student to an invisible object. Luanti doesn't let an attached player walk, but it does let them look around.
-- **Lock** takes over the check Luanti makes before any player places or digs a block, and refuses it for non-staff names while locked. Actions by mods and explosions have no player name and aren't affected.
-- **The banner** is a line of text on each student's screen. Staff don't see it.
+- **Roster.** Before anyone joins, the mod checks their name against `roster.txt` and refuses names that aren't on it. Creating an account only happens after that check, so unlisted names never get one.
+- **Plots.** The engine asks `core.is_protected` before any player digs or places a node. The mod answers "protected" unless the position is inside that student's plot, or one they were invited to.
+- **Spots.** `/spot` moves the player to X = computer × 20 at your row's Z, at height 150.
+- **Activity.** The mod writes a line to the log on every join, leave and refusal, and remembers the last ten addresses each name has joined from.
+- **Freeze** attaches each student to an invisible object, which stops walking but not looking around. **The banner** is a line of text on each student's screen.
 
-It's about 150 lines of Lua, so it would also make a good project for the high school mod unit in the [plan](/build-lab/): students could add commands, such as sending everyone to their spot or silencing a student.
+It's a few hundred lines of Lua across five short files, so it would also make a good project for the high school mod unit in the [plan](/build-lab/).

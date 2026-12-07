@@ -43,7 +43,7 @@ You build on your own spot only. The people near you can help you, and you can h
 
 Your build must:
 
-1. Be inside your own strip: up to 8 blocks east and west of your X, and up to 20 blocks north and south of your Z.
+1. Be inside your own strip: up to 8 blocks east and west of your X, and up to 45 blocks north and south of your Z.
 2. Use at least 4 different kinds of blocks.
 3. Show one true thing about you. Write the true thing on the line below.
 4. Have one part that is taller than your character.

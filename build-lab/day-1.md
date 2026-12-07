@@ -61,7 +61,7 @@ Then test as a student: press `T`, type `/teleport 140,150,50`, and press Enter.
 - Write down the server's address (`ipconfig getifaddr en0` on the server Mac) and the port (`30000` for the first world, `30001` for a second one).
 - Put your teacher Mac on the same Wi-Fi network as the students. Join as `teacher`, type `/grantme all` once (the owner account doesn't get teleport, bring, rollback or time on its own), then `/time 6000`.
 - Teleport to a few spots in your row, such as X 20, 200 and 400 at Z 50. If a spot sits in water, mountains or a cliff, shift your row's Z (and the neighbor's) so the row lands on better ground.
-- Agree on Z values with every class that shares the world, and with your own other periods: each class group gets its own Z, such as 50, 100 and 150. Students on the same Macs in two periods must not share a Z.
+- Agree on Z values with every class that shares the world, and with your own other periods: each class group gets its own Z, such as 50 and 150. Students on the same Macs in two periods must not share a Z.
 - Check as a student on another Mac: creative blocks, flying, chat refused.
 - Every Mac needs a visible number (tape or a label). Neighbors by computer number are neighbors in the game, so students near each other in the room are near each other in the world. Write the computer number next to each student's name before class.
 - Pick three or four World Ops (see below).

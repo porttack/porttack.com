@@ -5,6 +5,12 @@
 --   /pause   /resume     freeze and lock together, with a banner on screen
 --   /classroom           show the current state
 --
+-- Also loads three more parts (see each file):
+--   activity.lua a log of joins, leaves and refusals, address-change alerts, /who
+--   roster.lua   only names on the class list can join (no student-made accounts)
+--   plots.lua    each student can build only in their own plot, plus /invite
+--   spots.lua    /spot sends a student to their plot, /spotall sends everyone
+--
 -- Staff are never frozen or locked. Staff means any account with the "server"
 -- privilege. The server owner has it automatically, and you can give it to another
 -- teacher with:  /grant NAME server
@@ -18,6 +24,15 @@ local huds = {}     -- player name -> banner HUD id
 local function is_staff(name)
 	return core.check_player_privs(name, { server = true })
 end
+
+-- Shared between the parts of this mod.
+local C = { state = state, is_staff = is_staff }
+classroom = C -- also usable by other mods and tests
+local modpath = core.get_modpath(core.get_current_modname())
+dofile(modpath .. "/activity.lua")(C)
+dofile(modpath .. "/roster.lua")(C)
+dofile(modpath .. "/plots.lua")(C)
+dofile(modpath .. "/spots.lua")(C)
 
 -- An invisible entity that a frozen player is attached to. An attached player
 -- cannot walk, jump or fly, but can still look around.
@@ -102,12 +117,19 @@ local function announce(msg)
 	core.chat_send_all(core.colorize("#ffdd55", msg))
 end
 
--- Building lock. The engine asks core.is_protected before any player digs or
--- places a node. Calls with an empty name (mods, explosions) pass through.
+-- Building rules. The engine asks core.is_protected before any player digs or
+-- places a node. A node is refused when the building lock is on, or when the
+-- player is outside their own plot (see plots.lua). Calls with an empty name
+-- (mods, explosions) pass through.
 local old_is_protected = core.is_protected
 function core.is_protected(pos, name)
-	if state.locked and name and name ~= "" and not is_staff(name) then
-		return true
+	if name and name ~= "" then
+		if state.locked and not is_staff(name) then
+			return true
+		end
+		if not C.can_build(pos, name) then
+			return true
+		end
 	end
 	return old_is_protected(pos, name)
 end
