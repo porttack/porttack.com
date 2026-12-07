@@ -10,6 +10,7 @@
 --   roster.lua   only names on the class list can join (no student-made accounts)
 --   plots.lua    each student can build only in their own plot, plus /invite
 --   spots.lua    /spot sends a student to their plot, /spotall sends everyone
+--   viewing.lua  /visit, /gallery (everyone looks at the next plot) and /grade (staff walk the plots)
 --
 -- Staff are never frozen or locked. Staff means any account with the "server"
 -- privilege. The server owner has it automatically, and you can give it to another
@@ -33,6 +34,7 @@ dofile(modpath .. "/activity.lua")(C)
 dofile(modpath .. "/roster.lua")(C)
 dofile(modpath .. "/plots.lua")(C)
 dofile(modpath .. "/spots.lua")(C)
+dofile(modpath .. "/viewing.lua")(C)
 
 -- An invisible entity that a frozen player is attached to. An attached player
 -- cannot walk, jump or fly, but can still look around.

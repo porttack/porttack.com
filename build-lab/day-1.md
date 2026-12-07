@@ -152,6 +152,8 @@ Students can fly and have every block. You're looking for finished things, not i
 
 ### Closing gallery (70 to 80)
 
+If the classroom mod is installed, `/lock` and then `/gallery` does this for you: every student lands at the next classmate's plot, and pressing `/gallery` again moves everyone along. `/gallery stop` then `/unlock` finishes it. The setup is on the [classroom mod page](/build-lab/classroom-mod/).
+
 Students leave their spot and visit three builds near theirs, keeping hands off. On the back of the creative task they write one specific observation, a named choice, not "cool." Example: "The bridge has two arches and the small one has a flag on it."
 
 ### Blind Build lite (85 to 105)

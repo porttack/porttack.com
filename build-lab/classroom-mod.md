@@ -7,9 +7,9 @@ redirect_from:
 ---
 
 <!-- DRAFT NOTES (delete before publishing)
-Source is in /build-lab/mod/classroom/ (init.lua, activity.lua, roster.lua, plots.lua, spots.lua, mod.conf). Tested on the real 5.15.0 server image against a copy of the period 1 backup
+Source is in /build-lab/mod/classroom/ (init.lua, activity.lua, roster.lua, plots.lua, spots.lua, viewing.lua, mod.conf). Tested on the real 5.15.0 server image against a copy of the period 1 backup
 world: about 70 checks pass (roster refuses unlisted names and wrong capitals, staff are recognised from the real accounts, the edges of the plot to the block, invite and uninvite,
-lock beats plots, roster add and remove update roster.txt, refusals reach the activity log, address changes are noticed). NOT tested, because each needs a real connected player: freeze, the banner, /spot, /spotall, /who, the activity log's JOIN and LEAVE lines, the staff alert for a new address, the "not your spot" message, whether VoxeLibre
+lock beats plots, roster add and remove update roster.txt, refusals reach the activity log, address changes are noticed). NOT tested, because each needs a real connected player: freeze, the banner, /spot, /spotall, /visit, /gallery, /grade, /who, the activity log's JOIN and LEAVE lines, the staff alert for a new address, the "not your spot" message, whether VoxeLibre
 honours the protection for every kind of placing and digging, and whether students without the shout privilege can use /invite and /spot. Try them with one student account first. -->
 
 A server mod for classroom control. It runs on the server only, so the student Macs need nothing installed. The source is short and readable, in [build-lab/mod/classroom](/build-lab/mod/classroom/init.lua).
@@ -24,6 +24,8 @@ Classes in separate worlds can all use Z = 50. Two classes in one world need row
 
 **Getting to a spot.** `/spot` sends a student to their plot, so they don't type coordinates or need the teleport privilege.
 
+**Looking at each other's work.** `/visit NAME` lets anyone go and look at a classmate's plot, and the plot stays protected, so looking is all they can do. `/gallery` is a gallery walk: each press sends every student to the next classmate's plot, so the whole class moves through the room's builds together. `/grade` is for you: it takes you to each student's plot in turn, with the student's name and a count, so you can walk the class and grade.
+
 **Who's on, and who was.** The mod keeps a log of every join, leave and refusal with the network address each came from. If a student's name turns up from an address it hasn't used before, any staff member online gets an alert. `/who` shows who is on now.
 
 **Class control.** Freeze, lock and pause, as before.
@@ -37,6 +39,14 @@ Classes in separate worlds can all use Z = 50. Two classes in one world need row
 | `/spot` | anyone | Go to your plot. |
 | `/spot NAME` | staff | Send one student to their plot. |
 | `/spotall` | staff | Send every student to their plot. |
+| `/visit NAME` | anyone | Go and look at a classmate's plot. |
+| `/gallery` | staff | Send every student to the next classmate's plot. Press again for the next one. |
+| `/gallery N` | staff | Shift everyone N plots along. |
+| `/gallery stop` | staff | Send everyone back to their own plot. |
+| `/grade` | staff | Go to your first student's plot, or the one you were last at. |
+| `/grade next`, `/grade prev` | staff | Step through the plots. Wraps at the ends. |
+| `/grade NAME` | staff | Go to one student's plot. |
+| `/grade list` | staff | The students in order, with their computer and row, and who is online. |
 | `/who` | staff | Who is online, with addresses and how long. |
 | `/activity [n]` | staff | The last n joins, leaves and refusals. |
 | `/resetaddress NAME` | staff | Forget the addresses a name has used. |
@@ -85,7 +95,7 @@ Run on the server Mac. This is for the world on port 30000. Use `data2` and `lua
 ```
 cd ~/luanti
 mkdir -p data/mods/classroom
-for f in init.lua activity.lua roster.lua plots.lua spots.lua mod.conf; do
+for f in init.lua activity.lua roster.lua plots.lua spots.lua viewing.lua mod.conf; do
   curl -L -o data/mods/classroom/$f https://porttack.com/build-lab/mod/classroom/$f
 done
 grep -q "load_mod_classroom" data/worlds/world/world.mt || echo "load_mod_classroom = true" >> data/worlds/world/world.mt
@@ -104,7 +114,7 @@ For the second world:
 ```
 cd ~/luanti
 mkdir -p data2/mods/classroom
-for f in init.lua activity.lua roster.lua plots.lua spots.lua mod.conf; do
+for f in init.lua activity.lua roster.lua plots.lua spots.lua viewing.lua mod.conf; do
   curl -L -o data2/mods/classroom/$f https://porttack.com/build-lab/mod/classroom/$f
 done
 grep -q "load_mod_classroom" data2/worlds/world/world.mt || echo "load_mod_classroom = true" >> data2/worlds/world/world.mt
@@ -116,6 +126,21 @@ The restart disconnects everyone in that world, so do it between classes. To con
 **Before you turn the roster on,** make sure `teacher` and any other staff can still get in. The server owner (`name = teacher` in the config) always can. Another teacher needs the `server` privilege on an account that already exists.
 
 **Accounts from earlier classes.** Anyone who already has an account but isn't on the roster is refused after you add the file. That includes test accounts. Add them with `/roster add NAME` if you need them.
+
+## Gallery walk and grading
+
+**A gallery walk.** Plots are visited in roster order, by class row and then computer number. A good routine:
+
+1. Tell students to stop building and type `/lock` as teacher, so nobody changes anything while looking.
+2. Type `/gallery`. Every student lands above the next classmate's plot, with a message naming whose it is.
+3. Give them a few minutes to look and write one specific observation, as on the exit ticket. Then type `/gallery` again to move everyone along one more plot. `/gallery 3` jumps ahead.
+4. When you're done, `/gallery stop` sends everyone back to their own plot, and `/unlock` lets them build again.
+
+A student never lands at their own plot, so everyone sees someone else's work each step. Students who are absent still have a plot, so their work gets seen too.
+
+**Grading.** Type `/grade` to go to the first student's plot. The message tells you the student, the computer number, and where you are, such as "3 of 18: EricB, computer 7." Then `/grade next` for the following one and `/grade prev` to go back. `/grade EricB` goes to one student, and `/grade list` shows the whole order. You land high above the plot, so press `K` to fly and look around. You can also use `/spot NAME` to send a student to you, if you want to talk about their build with them.
+
+**On their own.** `/visit NAME` lets a student go and look at a classmate's work, for example during a work session when a student wants to see how someone else built something. If you'd rather not allow that during a class, `/freeze` stops it.
 
 ## Logins, logs and shared passwords
 
@@ -139,7 +164,8 @@ None of this has been used by a real student yet. Before class, join as `teacher
 5. **Lock.** As teacher, `/lock`. The student shouldn't be able to build anywhere, even in their own strip. `/unlock` should restore it.
 6. **Freeze and pause.** `/freeze` should hold the student in place. `/pause` should add a banner. `/resume` should undo both.
 7. **Who is on.** As teacher, type `/who` and `/activity 10`. You should see the student, the address and the joins. Then join as the same student name from a different Mac. You should get an alert about a new address.
-8. **TNT, spawn eggs, and anything unusual.** Try placing them outside your plot. If one gets through, tell me which.
+8. **Gallery and grading.** With two or more students on the roster, `/lock`, then `/gallery`. Each student should land at the next classmate's plot. Try `/gallery stop`. Then, as teacher, try `/grade`, `/grade next` and `/grade list`.
+9. **TNT, spawn eggs, and anything unusual.** Try placing them outside your plot. If one gets through, tell me which.
 
 If any step doesn't work, tell me what you saw and I'll fix it.
 
@@ -160,4 +186,4 @@ docker compose restart luanti
 - **Activity.** The mod writes a line to the log on every join, leave and refusal, and remembers the last ten addresses each name has joined from.
 - **Freeze** attaches each student to an invisible object, which stops walking but not looking around. **The banner** is a line of text on each student's screen.
 
-It's a few hundred lines of Lua across five short files, so it would also make a good project for the high school mod unit in the [plan](/build-lab/).
+It's a few hundred lines of Lua across six short files, so it would also make a good project for the high school mod unit in the [plan](/build-lab/).
