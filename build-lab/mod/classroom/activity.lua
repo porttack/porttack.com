@@ -2,6 +2,9 @@
 -- address each came from, plus an alert to staff when a student's name turns up
 -- from an address it hasn't used before.
 --
+-- /logins shows the latest events in a readable form ("3 min ago", problems marked with !),
+-- and /activity shows the raw lines with full times.
+--
 -- The log is <world>/activity.log. Luanti already refuses a second login under a
 -- name that is currently connected, and its own server log (docker compose logs)
 -- records every join and leave with the address too. This file keeps a cleaner,
@@ -127,6 +130,70 @@ return function(C)
 				out[#out + 1] = lines[i]
 			end
 			return true, table.concat(out, "\n")
+		end,
+	})
+
+	-- Turn a log line into { t = time, kind = "JOIN", rest = "name address" }.
+	local function parse_line(line)
+		local y, mo, d, h, mi, sec, kind, rest =
+			line:match("^(%d+)%-(%d+)%-(%d+) (%d+):(%d+):(%d+) (%S+)%s*(.*)$")
+		if not y then
+			return nil
+		end
+		local t = os.time({ year = tonumber(y), month = tonumber(mo), day = tonumber(d),
+			hour = tonumber(h), min = tonumber(mi), sec = tonumber(sec) })
+		return { t = t, kind = kind, rest = rest }
+	end
+
+	local function ago(seconds)
+		if seconds < 60 then
+			return "just now"
+		end
+		local m = math.floor(seconds / 60)
+		if m < 60 then
+			return m .. " min ago"
+		end
+		local h = math.floor(m / 60)
+		if h < 48 then
+			return h .. " h ago"
+		end
+		return math.floor(h / 24) .. " days ago"
+	end
+
+	core.register_chatcommand("logins", {
+		params = "[how many]",
+		description = "The most recent joins, leaves and problems, newest first",
+		privs = { server = true },
+		func = function(_, param)
+			local n = math.max(1, math.min(tonumber(param) or 10, 30))
+			local f = io.open(path, "r")
+			if not f then
+				return true, "Nothing logged yet."
+			end
+			local events = {}
+			for line in f:lines() do
+				local e = parse_line(line)
+				if e then
+					events[#events + 1] = e
+					if #events > 300 then
+						table.remove(events, 1)
+					end
+				end
+			end
+			f:close()
+			local now = os.time()
+			local out = {}
+			for i = #events, math.max(1, #events - n + 1), -1 do
+				local e = events[i]
+				local flag = (e.kind == "REFUSED" or e.kind == "NEWADDR") and "!" or " "
+				out[#out + 1] = string.format("%s %-12s %-8s %s", flag, ago(now - e.t), e.kind, e.rest)
+			end
+			if #out == 0 then
+				return true, "Nothing logged yet."
+			end
+			local online = #core.get_connected_players()
+			return true, string.format("%d online now. Last %d events, newest first (! means look at this):\n%s",
+				online, #out, table.concat(out, "\n"))
 		end,
 	})
 

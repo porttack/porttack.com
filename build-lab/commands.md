@@ -202,6 +202,8 @@ echo hello | nc -u -w1 SERVER-IP 30001
 
 ```
 /status
+/who
+/logins
 /time 6000
 /privs TestS
 /grant TestS teleport

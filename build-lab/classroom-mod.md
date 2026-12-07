@@ -50,7 +50,8 @@ Classes in separate worlds can all use Z = 50. Two classes in one world need row
 | `/grade NAME` | staff | Go to one student's plot. |
 | `/grade list` | staff | The students in order, with their computer and row, and who is online. |
 | `/who` | staff | Who is online, with addresses and how long. |
-| `/activity [n]` | staff | The last n joins, leaves and refusals. |
+| `/logins [n]` | staff | The latest n joins, leaves and problems (10 by default), newest first, as "3 min ago". A `!` marks a refused name or a new address. |
+| `/activity [n]` | staff | The same events as raw log lines, with full times. |
 | `/resetaddress NAME` | staff | Forget the addresses a name has used. |
 | `/invite NAME` | anyone | Let a classmate build in your plot. |
 | `/uninvite NAME` | anyone | Take that back. |
@@ -166,8 +167,18 @@ A student never lands at their own plot, so everyone sees someone else's work ea
 
 ## Logins, logs and shared passwords
 
+Here is what `/logins` looks like:
+
+```
+2 online now. Last 4 events, newest first (! means look at this):
+  1 min ago    LEAVE    DanB 12 min
+! 3 min ago    NEWADDR  EricB 10.0.0.9 (before: 10.0.0.5)
+  3 min ago    JOIN     EricB 10.0.0.9
+! 9 min ago    REFUSED  Stranger 10.0.0.31 not on the class list
+```
+
 - **Two logins at once.** Luanti already refuses a second login under a name that is currently connected, and it logs the attempt as "tried to connect, but player with same name is already connected." You don't have to set anything up.
-- **What's recorded.** Luanti's own server log has a line for every join (with the address) and every leave. To see them, run `docker compose logs luanti | grep -E "joins game|leaves game|same name"`. The mod keeps a cleaner, permanent copy in the world folder at `data/worlds/world/activity.log`, with refusals and address changes added. In the game, `/activity 20` shows the last twenty lines and `/who` shows who is on now.
+- **What's recorded.** Luanti's own server log has a line for every join (with the address) and every leave. To see them, run `docker compose logs luanti | grep -E "joins game|leaves game|same name"`. The mod keeps a cleaner, permanent copy in the world folder at `data/worlds/world/activity.log`, with refusals and address changes added. In the game, `/logins` shows the last ten events with how long ago each was and a `!` on anything to look at, `/activity 20` shows the raw lines, and `/who` shows who is on now.
 - **Someone using another student's name.** A password can't be stopped from being shared, and the server can't see which student is at the keyboard. What the server can do is notice. If a name joins from an address it hasn't used before, the staff alert says so. A new address isn't proof, because a Mac can get a new address from the school network and a student can change seats. It tells you whom to ask. If it's a false alarm, `/resetaddress NAME` clears the history.
 - **While the real student is offline,** only a password stops someone else. That's why the norm "keep it to yourself" matters, and why you can reset a password with `/setpassword NAME newpassword` as soon as there's a doubt.
 
@@ -185,7 +196,7 @@ None of this has been used by a real student yet. Before class, join as `teacher
 4. **Invite.** From a second student, `/invite` the first. The first should now be able to build in the second's plot.
 5. **Lock.** As teacher, `/lock`. The student shouldn't be able to build anywhere, even in their own strip. `/unlock` should restore it.
 6. **Freeze and pause.** `/freeze` should hold the student in place. `/pause` should add a banner. `/resume` should undo both.
-7. **Who is on.** As teacher, type `/who` and `/activity 10`. You should see the student, the address and the joins. Then join as the same student name from a different Mac. You should get an alert about a new address.
+7. **Who is on.** As teacher, type `/who`, `/logins` and `/activity 10`. You should see the student, the address and the joins. Then join as the same student name from a different Mac. You should get an alert about a new address.
 8. **Gallery and grading.** With two or more students on the roster, `/lock`, then `/gallery`. Each student should land at the next classmate's plot. Try `/gallery stop`. Then, as teacher, try `/grade`, `/grade next` and `/grade list`.
 9. **Blocked items.** As a student, find a spawn egg, TNT and a lava bucket in your inventory (press `I` and search) and try to place each one. You should get "That item is not allowed in this class." As teacher, the same items should work.
 10. **Anything unusual.** If you find another way to flood the world with something, tell me which.

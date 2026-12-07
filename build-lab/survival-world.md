@@ -92,16 +92,16 @@ docker compose logs luanti3 | grep -E "classroom|listening" | tail -3
 
 When it finishes, `docker compose ps` should list `luanti3` as running, and the log should show "blocked items for students" and "listening on [::]:30000".
 
-## 2. Decide who can join
+## 2. Limit who can join (do this)
 
-With no `roster.txt` in this world, anyone on the network who knows the address can join and create an account. To let in only your students, copy a class list from another world:
+With no `roster.txt` in this world, anyone on the network who knows the address and port can join and create an account. Copy a class list from another world, so only your students can get in:
 
 ```
 cd ~/luanti
-cp data2/worlds/world/roster.txt data3/worlds/world/roster.txt
+cp data2/worlds/world/roster.txt data3/worlds/world/roster.txt && cat data3/worlds/world/roster.txt
 ```
 
-The plots part is switched off, so the computer numbers in that file don't matter here. Without a roster, you can leave the server unlisted, since only people who know the address and port can find it. I'd copy the roster.
+Use `data` instead of `data2` if your list is in the world on port 30000. If `cp` says the file isn't there, build the roster first from the [commands page](/build-lab/commands/#build-the-roster-from-classtxt). The plots part is switched off in this world, so the computer numbers in the file don't matter here. The same rules apply as in your other worlds: only listed names can join, a second login under the same name is refused, and `/logins` shows who came and went.
 
 ## 3. Set yourself up
 
