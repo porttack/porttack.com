@@ -55,8 +55,10 @@ return function(C)
 			z1 = z0 - math.floor(length / 2) - 10,
 			z2 = z0 + (rows - 1) * length + math.floor(length / 2) + 10,
 		},
-		survival = { x1 = 3000, x2 = 5000, z1 = -1000, z2 = 1000 },
-		pvp = { x1 = 7000, x2 = 9000, z1 = -1000, z2 = 1000 },
+		-- Each class has its own copy of survival and pvp, 2500 blocks apart in z: class 0
+		-- (no class) at z 0, class 1 at z 2500 and so on. The box covers all of them.
+		survival = { x1 = 3000, x2 = 5000, z1 = -1000, z2 = 1000 + 10 * 2500 },
+		pvp = { x1 = 7000, x2 = 9000, z1 = -1000, z2 = 1000 + 10 * 2500 },
 		museum = { x1 = 11900, x2 = 12800, z1 = -50, z2 = 800 },
 	}
 	-- The ocean has the same layout as the creative area, moved 15000 blocks east.
@@ -67,6 +69,15 @@ return function(C)
 		z1 = boxes.creative.z1, z2 = boxes.creative.z2,
 	}
 	C.area_boxes = boxes
+
+	C.CLASS_STEP = 2500
+	function C.class_z(class)
+		return (class or 0) * C.CLASS_STEP
+	end
+	-- True if z is inside the given class's own copy of survival or pvp.
+	function C.in_class_slice(z, class)
+		return math.abs(z - C.class_z(class)) <= 1000
+	end
 
 	-- What each area allows.
 	--   mode   the player's game mode there
@@ -144,6 +155,39 @@ return function(C)
 
 	if core.global_exists("mcl_damage") then
 		mcl_damage.register_modifier(C.pvp_modifier, 100)
+	end
+
+	-- A player who dies in the pvp area drops their inventory where they died, and anyone
+	-- can pick it up. A death anywhere else keeps the inventory (mcl_keepInventory, set
+	-- in minetest.conf). VoxeLibre asks the keepInventory setting at the moment of death,
+	-- so we answer that question by where the player who just died is standing.
+	-- classroom_pvp_drops = false turns this off.
+	if core.global_exists("vl_tuning") and core.settings:get_bool("classroom_pvp_drops", true) then
+		local setting = vl_tuning.setting("gamerule:keepInventory")
+		local base_getter = setting.getter
+		-- Who is dying right now. Noted when damage would take the hit points to zero,
+		-- which happens just before VoxeLibre asks the question. A player who is dead and
+		-- has not yet clicked Respawn does not count.
+		local dying
+		core.register_on_player_hpchange(function(player, change)
+			if change < 0 and player:get_hp() + change <= 0 then
+				dying = { name = player:get_player_name(), t = core.get_us_time() }
+			end
+			return change
+		end, true)
+		function C.dying_in_pvp()
+			if not dying or core.get_us_time() - dying.t > 2000000 then
+				return false
+			end
+			local player = core.get_player_by_name(dying.name)
+			return player ~= nil and region_of_player(player) == "pvp"
+		end
+		setting.getter = function()
+			if C.dying_in_pvp() then
+				return false
+			end
+			return base_getter()
+		end
 	end
 
 	---------------------------------------------------------------------------
@@ -258,6 +302,9 @@ return function(C)
 				if not C.is_staff(name) then
 					go_home(player, "You went outside the areas. Use a portal to go somewhere.")
 				end
+			elseif (r == "survival" or r == "pvp") and not C.is_staff(name)
+					and not C.in_class_slice(player:get_pos().z, C.class_of(name)) then
+				go_home(player, "That is another class's world. Use the portal to go to yours.")
 			elseif not state[name] or state[name].region ~= r then
 				-- Staff are switched too, so a teacher sees what a student sees.
 				enter(player, r)

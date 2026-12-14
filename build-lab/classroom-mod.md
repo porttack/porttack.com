@@ -45,7 +45,10 @@ To go back to the old behavior, where everything works except a list, set `class
 | Command | Who | What it does |
 |---|---|---|
 | `/roster` | staff | Show the class list. |
-| `/roster add NAME [computer [z]]` | staff | Add a name, with a computer number and a Z row if you know them. |
+| `/roster list [CLASS]` | staff | The class list grouped by class number, or just one class. |
+| `/roster add NAME [computer] [cN]` | staff | Add a name, with a computer number and a class, for example `/roster add MariaC 12 c3`. |
+| `/roster class N NAME ...` | staff | Put one or more students in class N (0 to 10; 0 means no class). |
+| `/roster check` | staff | Lists computer numbers used by more than one student. They share a creative plot. |
 | `/roster remove NAME` | staff | Take a name off the list. |
 | `/roster reload` | staff | Read `roster.txt` again after you edit it by hand. |
 | `/spot` | anyone | Go to your plot. |

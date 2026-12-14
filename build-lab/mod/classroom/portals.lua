@@ -45,6 +45,64 @@ return function(C)
 		ocean = { color = "#00b7c3", label = "OCEAN (build under water)" },
 		hub = { color = "#ffffff", label = "BACK TO THE HUB" },
 	}
+	-- Other names that mean the same place. The canonical keys above are what the rest of
+	-- the mod, the saved plots and the inventories use, so they never change.
+	local aliases = {
+		creative = { "build", "builder", "plots", "plot", "create", "designer" },
+		survival = { "survive", "adventure", "wild", "wilderness", "explore" },
+		pvp = { "fight", "arena", "battle", "combat", "versus" },
+		museum = { "gallery", "exhibit", "exhibits", "showcase", "display" },
+		ocean = { "sea", "underwater", "reef", "deep", "water", "marine", "rov" },
+	}
+	local alias_of = {}
+	for key, list in pairs(aliases) do
+		alias_of[key] = key
+		for _, a in ipairs(list) do
+			alias_of[a] = key
+		end
+	end
+	function C.resolve_area(word)
+		word = (word or ""):lower():gsub("^the%s+", ""):gsub("%s+area$", "")
+		return alias_of[word]
+	end
+
+	-- Which places are closed. Saved with the world, so it survives a restart.
+	local closed = core.deserialize(storage:get_string("closed") or "") or {}
+	function C.area_open(key)
+		return not closed[key]
+	end
+	-- Students kept out of particular places: bans[student] = { ocean = true, ... }
+	local bans = core.deserialize(storage:get_string("bans") or "") or {}
+	local function save_bans()
+		storage:set_string("bans", core.serialize(bans))
+	end
+	-- Why a student may not be in a place, or nil if they may.
+	function C.area_block(name, key)
+		if C.is_staff(name) or key == "hub" then
+			return nil
+		end
+		if closed[key] then
+			return "The " .. key .. " area is closed right now."
+		end
+		if bans[name] and bans[name][key] then
+			return "You are not allowed in the " .. key .. " area right now. Ask your teacher."
+		end
+		return nil
+	end
+	local labels_version = 0
+	local function set_open(key, open)
+		closed[key] = (not open) or nil
+		storage:set_string("closed", core.serialize(closed))
+		labels_version = labels_version + 1
+	end
+	local function label_text(key)
+		local t = portal_defs[key].label
+		if closed[key] then
+			t = t .. " - CLOSED"
+		end
+		return t
+	end
+
 	-- The five gates stand on an arc in front of the spawn point, like a semicircle. Each
 	-- is an upright ring with chevrons and a glowing disc. Rings can only be built in a
 	-- flat plane along a block axis, so the two at the ends face sideways ("zy") and the
@@ -161,16 +219,22 @@ return function(C)
 		return true, name
 	end
 
-	local function area_centre(name)
+	-- The middle of an area. Survival and pvp are one copy per class, so for those the
+	-- middle is the middle of that class's copy.
+	local function area_centre(name, class)
 		local b = C.area_boxes[name]
-		return math.floor((b.x1 + b.x2) / 2), math.floor((b.z1 + b.z2) / 2), math.floor((b.x2 - b.x1) / 2)
+		local cx, cz = math.floor((b.x1 + b.x2) / 2), math.floor((b.z1 + b.z2) / 2)
+		if name == "survival" or name == "pvp" then
+			cz = C.class_z(class)
+		end
+		return cx, cz, math.floor((b.x2 - b.x1) / 2)
 	end
 
 	-- Find a good place to start in survival: land that is not sea or beach, and
 	-- high enough to have some shape. It tries up to 14 random spots and keeps the best.
-	local function find_ground(area, callback, attempt, best)
+	local function find_ground(area, class, callback, attempt, best)
 		attempt = attempt or 1
-		local cx, cz, half = area_centre(area)
+		local cx, cz, half = area_centre(area, class)
 		local spread = math.min(half - 30, 800)
 		local x = cx + math.random(-spread, spread)
 		local z = cz + math.random(-spread, spread)
@@ -192,7 +256,7 @@ return function(C)
 					end
 				end
 				if attempt < 14 then
-					find_ground(area, callback, attempt + 1, best)
+					find_ground(area, class, callback, attempt + 1, best)
 				else
 					callback(best and best.pos, best and best.name)
 				end
@@ -203,7 +267,6 @@ return function(C)
 	-- Labels: text on the screen of anyone in the hub or the museum.
 
 	local registry -- museum slots, loaded below
-	local labels_version = 0
 	local shown = {} -- player name -> { kind = "hub", version = n, ids = {...} }
 
 	local function clear_labels(player)
@@ -237,8 +300,8 @@ return function(C)
 		local ids = {}
 		if kind == "hub" then
 			for key, g in pairs(gate_pos) do
-				ids[#ids + 1] = waypoint(player, portal_defs[key].label,
-					{ x = g.x, y = g.y + 7, z = g.z }, 0xFFFFFF)
+				ids[#ids + 1] = waypoint(player, label_text(key),
+					{ x = g.x, y = g.y + 7, z = g.z }, closed[key] and 0xFF8888 or 0xFFFFFF)
 			end
 		elseif kind == "museum" then
 			ids[#ids + 1] = waypoint(player, portal_defs.hub.label,
@@ -266,6 +329,11 @@ return function(C)
 		label_timer = 0
 		for _, player in ipairs(core.get_connected_players()) do
 			local r = C.region_of(player:get_pos())
+			local why = r and C.area_block(player:get_player_name(), r)
+			if why then
+				C.go_home(player, why)
+				r = "hub"
+			end
 			if r == "hub" or r == "museum" then
 				show_labels(player, r)
 			else
@@ -407,12 +475,13 @@ return function(C)
 
 	-- The creative area: a flat grass floor, so every plot is level and dry. Natural
 	-- terrain can be sea, mountain or slope, which is no place to build.
-	local function build_creative_floor(callback)
+	local function build_creative_floor(callback, zfrom)
 		local grass = core.get_content_id(node("mcl_core:dirt_with_grass", "mcl_core:stone"))
 		local dirt = core.get_content_id(node("mcl_core:dirt", "mcl_core:stone"))
 		local stone = core.get_content_id(node("mcl_core:stone", "mcl_core:stone"))
 		local b = C.area_boxes.creative
-		local p1 = { x = b.x1, y = CY - 3, z = b.z1 }
+		zfrom = zfrom or b.z1 -- to add rows to an area that already has some, start after them
+		local p1 = { x = b.x1, y = CY - 3, z = zfrom }
 		local p2 = { x = b.x2, y = CY + 2, z = b.z2 }
 		core.emerge_area(p1, p2, function(_, _, remaining)
 			if remaining > 0 then
@@ -422,7 +491,7 @@ return function(C)
 			local emin, emax = vm:read_from_map(p1, p2)
 			local area = VoxelArea:new({ MinEdge = emin, MaxEdge = emax })
 			local data = vm:get_data()
-			for z = b.z1, b.z2 do
+			for z = zfrom, b.z2 do
 				for x = b.x1, b.x2 do
 					data[area:index(x, CY, z)] = grass
 					data[area:index(x, CY - 1, z)] = dirt
@@ -500,12 +569,29 @@ return function(C)
 	-- has been built. /hub rebuild NAME clears it and builds it again (erasing what is there).
 	local AREA_VERSION = { museum = "1", creative = "1", ocean = "2" }
 	function C.ensure_areas()
+		-- creative and ocean grow in z when classroom_max_computer is raised. The rows
+		-- already built are kept, so students' work stays: only the new rows are built.
+		-- The first world had room for 36 computers and ended at z 610.
+		local LEGACY_Z2 = 610
 		local function step(name, build, nxt)
+			local box = (name == "creative" or name == "ocean") and C.area_boxes[name]
+			local have = tonumber(storage:get_string(name .. "_z2")) or LEGACY_Z2
 			if storage:get_string(name .. "_built") == AREA_VERSION[name] then
-				return nxt()
+				if not box or have >= box.z2 then
+					return nxt()
+				end
+				core.log("action", string.format("[classroom] extending the %s floor from z %d to z %d", name, have, box.z2))
+				-- the ocean's old far wall is rebuilt too, so start two rows early
+				return build(function()
+					storage:set_string(name .. "_z2", tostring(box.z2))
+					nxt()
+				end, name == "ocean" and (have - 1) or (have + 1))
 			end
 			build(function()
 				storage:set_string(name .. "_built", AREA_VERSION[name])
+				if box then
+					storage:set_string(name .. "_z2", tostring(box.z2))
+				end
 				nxt()
 			end)
 		end
@@ -739,10 +825,16 @@ return function(C)
 		end)
 	end
 
-	function C.send_to_area(player, area)
+	function C.send_to_area(player, area, force, class)
 		local name = player:get_player_name()
 		if pending[name] then
 			return
+		end
+		local why = not force and C.area_block(name, area)
+		if why then
+			core.chat_send_player(name, core.colorize("#ffdd55", why))
+			pending[name] = true
+			return done_later(name)
 		end
 		pending[name] = true
 		if area == "hub" then
@@ -775,9 +867,10 @@ return function(C)
 			player:set_pos({ x = x, y = CY + 1, z = z })
 			return done_later(name)
 		end
-		find_ground(area, function(pos, biome)
+		class = class or C.class_of(name)
+		find_ground(area, class, function(pos, biome)
 			if biome then
-				core.log("action", string.format("[classroom] %s sent to the %s area (%s)", name, area, biome))
+				core.log("action", string.format("[classroom] %s sent to the %s area, class %d (%s)", name, area, class, biome))
 			end
 			arrive(pos)
 		end)
@@ -805,20 +898,278 @@ return function(C)
 	end)
 
 	core.register_chatcommand("area", {
-		params = "creative | ocean | survival | pvp | museum",
+		params = "creative | ocean | survival [CLASS] | pvp [CLASS] | museum",
 		description = "Go to an area without a portal (staff)",
 		privs = { server = true },
 		func = function(caller, param)
-			local area = param:match("^%s*(%S+)")
-			if not area or not portal_defs[area] or area == "hub" then
-				return false, "Usage: /area creative, ocean, survival, pvp or museum"
+			local word, cls = param:match("^%s*(.-)%s*[cC]?(%d*)%s*$")
+			local area = C.resolve_area(word) or C.resolve_area(param:match("^%s*(.-)%s*$"))
+			if not area then
+				return false, "Usage: /area creative, ocean, survival, pvp or museum (synonyms work: build, sea, wild, arena, gallery). See /world list"
 			end
 			local player = core.get_player_by_name(caller)
 			if not player then
 				return false, "You are not online."
 			end
-			C.send_to_area(player, area)
-			return true, "Going to the " .. area .. " area."
+			local class = tonumber(cls)
+			if class and class > C.max_class then
+				return false, "Class numbers go from 0 to " .. C.max_class .. "."
+			end
+			C.send_to_area(player, area, true, class)
+			return true, "Going to the " .. area .. " area" .. ((area == "survival" or area == "pvp") and (" for class " .. (class or 0)) or "") .. "."
 		end,
 	})
+	core.register_chatcommand("world", {
+		params = "list | open|close PLACE | send STUDENT [PLACE] | ban|unban STUDENT PLACE | bans",
+		description = "Open or close places, send a student somewhere, keep a student out of a place (staff)",
+		privs = { server = true },
+		func = function(caller, param)
+			local verb, rest = param:match("^%s*(%S+)%s*(.-)%s*$")
+			local order = { "creative", "ocean", "survival", "pvp", "museum" }
+			local function listing()
+				local out = {}
+				for _, k in ipairs(order) do
+					out[#out + 1] = k .. (closed[k] and " CLOSED" or " open")
+				end
+				return table.concat(out, ", ")
+			end
+			verb = verb and verb:lower()
+			if verb == "enable" then verb = "open" elseif verb == "disable" then verb = "close" end
+			if verb == "send" or verb == "ban" or verb == "unban" or verb == "bans" then
+				local who, where = rest:match("^(%S+)%s*(.-)%s*$")
+				if verb == "bans" then
+					local out = {}
+					for n, set in pairs(bans) do
+						local ks = {}
+						for k in pairs(set) do ks[#ks + 1] = k end
+						table.sort(ks)
+						out[#out + 1] = n .. ": " .. table.concat(ks, ", ")
+					end
+					table.sort(out)
+					return true, #out == 0 and "Nobody is banned from anywhere." or table.concat(out, "\n")
+				end
+				if not who then
+					return false, "Usage: /world " .. verb .. " STUDENT" .. (verb == "send" and " [PLACE]" or " PLACE")
+				end
+				local key
+				if where == "" and verb == "send" then
+					key = "hub"
+				elseif where:lower() == "hub" and verb == "send" then
+					key = "hub"
+				elseif where:lower() == "all" and verb ~= "send" then
+					key = "all"
+				elseif where == "" and verb == "unban" then
+					key = "all"
+				else
+					key = C.resolve_area(where)
+				end
+				if not key then
+					return false, "I don't know a place called '" .. where .. "'. /world list shows the names."
+				end
+				if verb == "send" then
+					local target = core.get_player_by_name(who)
+					if not target then
+						return false, who .. " is not online."
+					end
+					local why = C.area_block(who, key)
+					if why then
+						return false, who .. " can't go there: " .. why .. " Unban or open it first."
+					end
+					C.send_to_area(target, key, true)
+					return true, "Sending " .. who .. " to " .. (key == "hub" and "the hub" or "the " .. key .. " area") .. "."
+				end
+				local keys = key == "all" and { "creative", "ocean", "survival", "pvp", "museum" } or { key }
+				if verb == "ban" then
+					if C.is_staff(who) then
+						return false, who .. " is staff. Bans only apply to students."
+					end
+					bans[who] = bans[who] or {}
+					for _, k in ipairs(keys) do bans[who][k] = true end
+				else
+					for _, k in ipairs(keys) do
+						if bans[who] then bans[who][k] = nil end
+					end
+					if bans[who] and next(bans[who]) == nil then bans[who] = nil end
+				end
+				save_bans()
+				local target = core.get_player_by_name(who)
+				local here = target and C.region_of(target:get_pos())
+				if verb == "ban" and target and here and bans[who][here] then
+					C.go_home(target, "You are not allowed in the " .. here .. " area right now.")
+				end
+				local left = {}
+				for k in pairs(bans[who] or {}) do left[#left + 1] = k end
+				table.sort(left)
+				return true, (verb == "ban" and "Banned " or "Unbanned ") .. who .. " " .. (key == "all" and "from every place" or "from " .. key)
+					.. ". Now banned from: " .. (#left > 0 and table.concat(left, ", ") or "nothing") .. "."
+			end
+			if not verb or verb == "list" then
+				local syn = {}
+				for _, k in ipairs(order) do
+					syn[#syn + 1] = k .. " = " .. table.concat(aliases[k], ", ")
+				end
+				local nb = 0
+				for _ in pairs(bans) do nb = nb + 1 end
+				return true, listing() .. (nb > 0 and ("\n" .. nb .. " student(s) have bans. /world bans lists them.") or "") .. "\nOther names that work: " .. table.concat(syn, "; ")
+			end
+			if verb ~= "open" and verb ~= "close" then
+				return false, "Usage: /world list, open PLACE, close PLACE, send STUDENT [PLACE], ban STUDENT PLACE, unban STUDENT PLACE, bans"
+			end
+			local keys
+			if rest:lower() == "all" then
+				keys = order
+			else
+				local k = C.resolve_area(rest)
+				if not k then
+					return false, "I don't know a place called '" .. rest .. "'. /world list shows the names."
+				end
+				keys = { k }
+			end
+			for _, k in ipairs(keys) do
+				set_open(k, verb == "open")
+			end
+			return true, (verb == "open" and "Opened" or "Closed") .. ". Now: " .. listing()
+				.. (verb == "close" and ". Students inside go back to the hub within a second. Staff can still enter with /area." or "")
+		end,
+	})
+	-- Remove the mobs that have spawned. Only mobs in loaded map are found, which is where
+	-- players are, and that is where the cost is.
+	core.register_chatcommand("killmobs", {
+		params = "[place]",
+		description = "Remove every spawned mob, or only those in one place (staff)",
+		privs = { server = true },
+		func = function(caller, param)
+			local word = param:match("^%s*(.-)%s*$")
+			local only
+			if word ~= "" and word:lower() ~= "all" then
+				only = C.resolve_area(word)
+				if not only then
+					return false, "I don't know a place called '" .. word .. "'. /world list shows the names."
+				end
+			end
+			local removed, by_place = 0, {}
+			for _, ent in pairs(core.luaentities) do
+				local obj = ent.object
+				if ent.is_mob and obj and obj:get_pos() then
+					local where = C.region_of(obj:get_pos()) or "elsewhere"
+					if not only or where == only then
+						by_place[where] = (by_place[where] or 0) + 1
+						removed = removed + 1
+						obj:remove()
+					end
+				end
+			end
+			local parts = {}
+			for where, n in pairs(by_place) do
+				parts[#parts + 1] = where .. " " .. n
+			end
+			table.sort(parts)
+			core.log("action", "[classroom] " .. caller .. " removed " .. removed .. " mobs")
+			return true, "Removed " .. removed .. " mobs" .. (#parts > 0 and (": " .. table.concat(parts, ", ")) or "")
+				.. ". Animals spawn again over time, and the ocean wildlife is topped up within a minute."
+		end,
+	})
+	-- /where: a window listing every player and where they are. Chat keeps only about ten
+	-- lines, which is not enough for a class, and a window can scroll.
+	local where_rows = {} -- staff name -> rows currently shown, so a click can be matched to a student
+	local function where_form(viewer, selected)
+		local rows, counts = {}, {}
+		for _, pl in ipairs(core.get_connected_players()) do
+			local n = pl:get_player_name()
+			local pos = pl:get_pos()
+			local place = C.region_of(pos) or "elsewhere"
+			counts[place] = (counts[place] or 0) + 1
+			local cls = C.class_of(n)
+			local staff = C.is_staff(n)
+			local label = place
+			if (place == "survival" or place == "pvp") and not staff then
+				label = place .. " (class " .. cls .. ")"
+			end
+			rows[#rows + 1] = {
+				name = n, place = place, label = label, staff = staff, cls = cls,
+				x = math.floor(pos.x + 0.5), z = math.floor(pos.z + 0.5),
+			}
+		end
+		local rank = { hub = 1, creative = 2, ocean = 3, survival = 4, pvp = 5, museum = 6 }
+		table.sort(rows, function(a, b)
+			local ra, rb = rank[a.place] or 9, rank[b.place] or 9
+			if ra ~= rb then return ra < rb end
+			if a.cls ~= b.cls then return a.cls < b.cls end
+			return a.name:lower() < b.name:lower()
+		end)
+		where_rows[viewer] = rows
+		local esc = core.formspec_escape
+		local cells = {}
+		for _, r in ipairs(rows) do
+			cells[#cells + 1] = esc(r.name .. (r.staff and " (staff)" or ""))
+			cells[#cells + 1] = esc(r.cls > 0 and tostring(r.cls) or "")
+			cells[#cells + 1] = esc(r.label)
+			cells[#cells + 1] = esc(r.x .. ", " .. r.z)
+		end
+		local summary = {}
+		for _, k in ipairs({ "hub", "creative", "ocean", "survival", "pvp", "museum", "elsewhere" }) do
+			if counts[k] then summary[#summary + 1] = k .. " " .. counts[k] end
+		end
+		return table.concat({
+			"formspec_version[4]size[13,11.5]",
+			"label[0.4,0.5;", esc(#rows .. " online:  " .. table.concat(summary, "   ")), "]",
+			"tablecolumns[text,width=14;text,width=4;text,width=14;text,width=10]",
+			"table[0.4,1;12.2,8.6;list;", table.concat(cells, ","), ";", tostring(selected or 0), "]",
+			"button[0.4,9.9;2.6,0.9;refresh;Refresh]",
+			"button[3.2,9.9;3.4,0.9;home;Send to hub]",
+			"button[6.8,9.9;3.4,0.9;visit;Go to student]",
+			"button_exit[10.4,9.9;2.2,0.9;close;Close]",
+		})
+	end
+
+	core.register_chatcommand("where", {
+		description = "A window showing where every player is (staff)",
+		privs = { server = true },
+		func = function(caller)
+			core.show_formspec(caller, "classroom:where", where_form(caller))
+			return true
+		end,
+	})
+
+	core.register_on_player_receive_fields(function(player, formname, fields)
+		if formname ~= "classroom:where" then
+			return
+		end
+		local who = player:get_player_name()
+		if not C.is_staff(who) then
+			return true
+		end
+		local selected
+		if fields.list then
+			local ev = core.explode_table_event(fields.list)
+			selected = ev.row
+			if ev.type == "DCL" and where_rows[who] and where_rows[who][ev.row] then
+				fields.visit = "1"
+			end
+		end
+		local row = where_rows[who] and where_rows[who][selected or 0]
+		if not row and (fields.home or fields.visit) then
+			-- the buttons come without the table event; use the last selection we saw
+			row = where_rows[who] and where_rows[who].selected and where_rows[who][where_rows[who].selected]
+		end
+		if selected and where_rows[who] then
+			where_rows[who].selected = selected
+		end
+		if (fields.home or fields.visit) and not row then
+			core.chat_send_player(who, "Click a name in the list first.")
+		elseif row then
+			local target = core.get_player_by_name(row.name)
+			if target and fields.home and not C.is_staff(row.name) then
+				C.go_home(target, "Your teacher sent you back to the hub.")
+			elseif target and fields.visit and row.name ~= who then
+				player:set_pos(vector.offset(target:get_pos(), 2, 0, 0))
+			end
+		end
+		if fields.refresh or fields.home or fields.visit or fields.list then
+			local keep = where_rows[who] and where_rows[who].selected
+			core.show_formspec(who, "classroom:where", where_form(who, keep))
+			if where_rows[who] then where_rows[who].selected = keep end
+		end
+		return true
+	end)
 end

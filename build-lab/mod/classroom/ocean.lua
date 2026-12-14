@@ -170,14 +170,14 @@ return function(C)
 	end
 
 	-- Build the ocean floor, the water, the wall and the habitats, one strip at a time.
-	function C.build_ocean(callback)
+	function C.build_ocean(callback, zfrom)
 		make_ids()
 		local b = C.area_boxes.ocean
 		local ywall = ytop + 8
 		local habitat = perlin(7301, 140)
 		local detail = perlin(1187, 23)
 		local rnd = PcgRandom(4242)
-		local z = b.z1
+		local z = zfrom or b.z1
 		local function strip()
 			if z > b.z2 then
 				core.log("action", "[classroom] ocean floor and water built at y " .. CY .. ", " .. depth .. " deep")

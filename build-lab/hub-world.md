@@ -55,7 +55,7 @@ The first time it downloads what it needs (the Luanti app if you don't have one,
 1. Open the Luanti app. Go to Join Game, enter `localhost` and the port (or the Mac's network address, from other computers), and the name `teacher`. Choose a password.
 2. In the game chat, type `/grantme all`. The owner account doesn't get teleport, time or rollback until you do.
 3. You're standing at the middle of a round hub platform. Five gates stand on an arc in front of you, like a semicircle, about 24 blocks away. Each is an upright iron ring with nine glowing chevrons and a glowing disc across the middle, in the style of a Stargate: blue for creative, teal for the ocean, green for survival, red for survival with PvP, gold for the museum. The name of each is shown on your screen.
-4. Walk into a portal. `/hub` goes home. `/area creative`, `/area ocean`, `/area survival`, `/area pvp` and `/area museum` take you straight to a place. `/hub status` says how many students are in each. `/hub build` rebuilds the platform if you break it. The museum, creative and ocean floors are built once and then left alone, because students' work lives there. `/hub rebuild ocean` (or `museum`, `creative`) erases that floor and builds it again.
+4. Walk into a portal. `/hub` goes home. `/area creative`, `/area ocean`, `/area survival`, `/area pvp` and `/area museum` take you straight to a place. `/hub status` says how many students are in each. `/world list` shows which places are open. `/world close ocean` closes a place: its gate is labelled CLOSED, students can't enter, and any inside go back to the hub within a second. `/world open ocean` opens it again, and `all` works for both. Staff can still enter a closed place with `/area`. Other names work everywhere a place is named: build for creative, sea, reef or underwater for ocean, wild or adventure for survival, arena or fight for pvp, gallery or exhibit for museum. The closed list is saved with the world. `/world send STUDENT` brings one student back to the hub, and `/world send STUDENT ocean` takes them somewhere else. `/world ban STUDENT ocean` keeps one student out of a place (`all` for every place): if they are inside they go home, and the gate turns them away after that. `/world unban STUDENT ocean` lifts it, and `/world unban STUDENT` lifts all of that student's bans. `/world bans` lists who is banned from what. Bans are saved with the world and apply to students only, not staff. `/hub build` rebuilds the platform if you break it. The museum, creative and ocean floors are built once and then left alone, because students' work lives there. `/hub rebuild ocean` (or `museum`, `creative`) erases that floor and builds it again.
 
 ## 3. The museum
 
@@ -94,6 +94,30 @@ Then walk the student through this list:
 6. **The PvP portal.** Same as survival, with a separate inventory. With a second student account in this area, you should be able to hurt each other. In the survival area you shouldn't.
 7. **The museum portal.** You can look and fly, and nothing can be changed. After you've copied a plot in with `/museum add`, its exhibit and label are there.
 8. Fly or walk out of an area's edge. You should be sent back to the hub.
+
+## Where students are, mobs, and dying
+
+- `/where` opens a window (not chat, which keeps only about ten lines) listing everyone online: name, class, place and X, Z, sorted by place, with a count per place at the top. Click a name, then **Send to hub** or **Go to student**. Double-click goes to the student. **Refresh** updates the list.
+- `/killmobs` removes every spawned mob that is loaded, `/killmobs survival` only those in one place. Mobs that are in unloaded map are not touched, and animals spawn again over time. The ocean's fish are topped up within a minute: set `classroom_ocean_wildlife = 0` to stop that.
+- VoxeLibre has no limit per chunk. It limits mobs near each player, by kind, and in total. `mcl_mob_cap_player = 20` allows 20 mobs per player online, and `mcl_mob_cap_total = 300` is the most in the whole world.
+- A student who dies in the PvP area drops everything where they died, and anyone can pick it up. A death anywhere else keeps the inventory. `classroom_pvp_drops = false` turns the drop off.
+- For 100 students, `classroom_max_computer = 100` makes room for 100 plots in creative and in the ocean. When you raise it, the new rows are added on the next restart and nothing already built is erased.
+
+## Adding students and classes
+
+Only names on the roster can join (`~/luanti-hub/world/roster.txt`). Until there is a roster, anyone who can reach the server can join. A line is `Name computer [z] [cN]`, for example `MariaC 12 c3`: computer 12, class 3. Class numbers run 0 to 10, and 0 (or nothing) means no class.
+
+The class number picks which copy of the survival and PvP worlds a student is sent to. Each class has its own copy of both, 2500 blocks apart: class 0 is the original, class 1 is 2500 blocks to the side, and so on. Students in different classes can't see each other's builds there, can't dig them up and can't steal from them. A student found in another class's copy goes back to the hub. Creative, ocean and the museum are shared by all classes, so students' plots there come from their computer number. Staff can enter any class's copy with `/area survival 3` or `/area pvp 3`.
+
+To swap in a fresh survival world for a class, move the class to an unused number: `/roster class 6 MariaC ...`. The old world stays on disk under the old number. Class 0 also has a world, so you can park a class there when you're done with it.
+
+To load a class from a text file, one line per student like `Eric Brown 7`:
+
+```
+CLASSNUM=3 ADD=1 bash make-roster.sh period3.txt data ~/luanti-hub/world
+```
+
+`CLASSNUM=3` puts everyone in class 3. `ADD=1` keeps the names already on the roster, so you can load one class at a time. The old roster is saved as `roster.txt.bak`. `/roster add NAME 12 c3` adds one student, `/roster list` shows who is in which class, and `/roster check` finds two students who share a computer number, because they would share a creative plot. If a class has the same computer numbers as another class, give the second class different numbers, or the two classes will share plots.
 
 ## What's tested
 

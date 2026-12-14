@@ -198,6 +198,22 @@ echo hello | nc -u -w1 SERVER-IP 30001
 /hub status
 /area ocean
 /area survival
+/world list
+/world close ocean
+/world open ocean
+/world send TestS
+/world send TestS survival
+/world ban TestS ocean
+/world unban TestS ocean
+/world bans
+/where
+/killmobs
+/killmobs survival
+/roster list
+/roster add MariaC 12 c3
+/roster class 3 MariaC AnnaL
+/roster check
+/area survival 3
 /museum add EricB My Dragon
 /museum list
 /time 6000

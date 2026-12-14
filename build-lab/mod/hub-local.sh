@@ -102,7 +102,7 @@ if [ ! -f "$dir/minetest.conf" ]; then
 # Build Lab hub world. Edit this file and restart the server to change a setting.
 name = teacher
 server_announce = false
-max_users = 60
+max_users = 120
 motd = Build Lab. Start at the hub and walk through a portal.
 disallow_empty_password = true
 default_privs = interact
@@ -117,15 +117,17 @@ mcl_keepInventory = true
 static_spawnpoint = 0,201,-2
 time_speed = 0
 
-# Peaceful animals only, few of them, and nothing that breaks blocks.
+# Peaceful animals only, few of them, and nothing that breaks blocks. VoxeLibre has no cap per
+# chunk. It caps mobs near each player by type, mcl_mob_cap_player allows that many per player
+# online, and mcl_mob_cap_total is the most in the whole world.
 mobs_spawn = true
 only_peaceful_mobs = true
 mobs_griefing = false
 mcl_explosions_griefing = false
-mcl_mob_cap_total = 40
+mcl_mob_cap_total = 300
 mcl_mob_cap_hostile = 10
 mcl_mob_cap_non_hostile = 30
-mcl_mob_cap_player = 8
+mcl_mob_cap_player = 20
 
 max_block_send_distance = 8
 max_block_generate_distance = 6
@@ -137,7 +139,7 @@ flame_sound = false
 # The classroom mod
 classroom_hub = true
 classroom_hub_y = 200
-classroom_max_computer = 36
+classroom_max_computer = 100
 classroom_plot_width = 100
 classroom_plot_length = 100
 classroom_plot_columns = 6

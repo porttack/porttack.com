@@ -14,13 +14,17 @@ Short version of the Build Lab for administrators and the public. The long plan,
 - The earlier "What I don't know yet" section was cut at your request. The open questions (attention over a semester, supervising 50 screens) are still in the full plan.
 - The privacy sentence keeps the long plan's "confirm with the records officer" advice and makes no legal claims. The legal detail stays on the plan page.
 - Standards: the widget at the bottom is generated from learn (carrier egaming_build_lab), not written here.
-- No images yet. A screenshot of a finished build or the gallery would help a general audience. -->
+- One image, assets/img/build-lab-hub.jpg: your 12/14 screenshot of the hub, cropped to the game window so nothing else on your desktop shows. A screenshot of a finished student build would still help. -->
 
 My students need practice working with people they didn't choose, and there's no worksheet for it. So I'm trying a Minecraft-style game that we host ourselves, where students build in assigned teams and the subject is how they work together.
 
 <!--more-->
 
 Middle schoolers will do a hard collaborative task inside a game that they'd refuse on paper. I don't have to manufacture that engagement. What they need to practice is explaining an idea precisely enough that someone else can build it, disagreeing without making it personal, taking a critique without shutting down, and doing their part when nobody's watching.
+
+![The hub: five gates in a row, labelled creative, ocean, survival, survival with PvP and museum](/assets/img/build-lab-hub.jpg)
+
+*The hub. Students start here and walk through a gate to the place they are working in today.*
 
 ## What students do
 
