@@ -7,7 +7,6 @@ permalink: /privacy/
 DRAFT NOTES, delete before publishing
 - Written by Claude, 2026-12-13, from an audit of what this site loads, stores and sends, and modeled on the policy at learn.porttack.com/privacy/. The wording of the FERPA/children's paragraphs is simplified from that policy and not reviewed by a lawyer; those are legal claims for you to confirm.
 - This site is different from your other sites: it DOES use Google Analytics (tag G-D1M0QW3Q9C, in _includes/google-analytics.html, switched on by google_analytics in _config.yml), Google Fonts, Google Custom Search, and three small tools that send what you type to other services. The policy says so. If you would rather not track visitors, remove the analytics tag and the analytics section here.
-- SECURITY, not privacy: aibias.html (line 372) and aimodelcheck.html (line 13) contain a Google API key in the page source. The repository and the live site are public, so anyone can copy it and use your Google quota. Revoke or restrict that key in Google AI Studio / Google Cloud now, and decide whether those two pages should exist. I did not change the pages. Until the key is gone, the AI bias demo sends what you type to Google through that key.
 - Not checked: whether every page includes the analytics tag (standalone HTML pages without a layout, such as aibias.html and passwordcheck.html, do not); how Google, GitHub, unpkg or the news sites that images are hot-linked from log requests; which posts embed which videos beyond the ones I found.
 -->
 
