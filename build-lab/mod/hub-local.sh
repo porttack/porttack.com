@@ -15,6 +15,10 @@
 #   CLASS=class.txt     a class list to turn into the roster (optional)
 #   TERMINAL=1          run with a text console you can type server commands into
 #
+# Commands:  bash hub-local.sh               run in this window
+#            bash hub-local.sh autostart     run in the background, start at login, restart if it stops
+#            bash hub-local.sh stop-autostart  turn that off
+#
 # What the hub world is: students start on neutral ground in the sky and walk through
 # a portal into one of three areas: creative (your own 100 x 100 plot), survival, or
 # survival with PvP. See https://porttack.com/build-lab/hub-world/
@@ -152,6 +156,51 @@ else
 fi
 
 [ "$action" = "setup" ] && { echo "Set up. Run: bash hub-local.sh"; exit 0; }
+
+# Run it in the background, start it at login and restart it if it stops (launchd).
+label="com.porttack.buildlab"
+plist="$HOME/Library/LaunchAgents/$label.plist"
+if [ "$action" = "stop-autostart" ]; then
+  launchctl bootout "gui/$(id -u)/$label" 2>/dev/null || true
+  rm -f "$plist"
+  echo "Stopped, and it will no longer start at login."
+  exit 0
+fi
+if [ "$action" = "autostart" ]; then
+  mkdir -p "$HOME/Library/LaunchAgents"
+  cat > "$plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>$label</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>$bin</string>
+    <string>--server</string><string>--gameid</string><string>mineclone2</string>
+    <string>--world</string><string>$world</string>
+    <string>--config</string><string>$dir/minetest.conf</string>
+    <string>--port</string><string>$port</string>
+    <string>--logfile</string><string>$dir/server.log</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict><key>HOME</key><string>$dir/home</string></dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>15</integer>
+  <key>StandardOutPath</key><string>$dir/run.log</string>
+  <key>StandardErrorPath</key><string>$dir/run.log</string>
+</dict>
+</plist>
+PLIST
+  launchctl bootout "gui/$(id -u)/$label" 2>/dev/null || true
+  launchctl bootstrap "gui/$(id -u)" "$plist"
+  echo "The hub now runs in the background, starts when you log in, and restarts if it stops."
+  echo "It must be the only copy running (stop any Control-C session first). Log: $dir/server.log"
+  echo "To turn it off: bash hub-local.sh stop-autostart"
+  echo "A closed lid still puts the Mac to sleep: use sudo pmset -a disablesleep 1, or clamshell mode."
+  exit 0
+fi
 
 # 6. run it
 args=(--server --gameid mineclone2 --world "$world" --config "$dir/minetest.conf" --port "$port" --logfile "$dir/server.log")
