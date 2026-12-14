@@ -1,22 +1,27 @@
 -- Spots: /spot sends a student to their own plot, so they do not have to type
--- coordinates or have the teleport privilege. The coordinates come from the roster:
--- X = computer number * 20 (the plot width), Z = the class row. Students land at
--- height 150 and fall to the ground.
+-- coordinates or have the teleport privilege. The coordinates come from the roster
+-- and the plot settings (see plots.lua). Students land at height 150 and fall to
+-- the ground.
 --
 --   /spot          go to your plot
 --   /spot NAME     staff only: send a student to their plot
 --   /spotall       staff only: send every student to their plot
 
 return function(C)
-	local SPOT_Y = 150
+	local function spot_y()
+		-- in a hub world the plots sit on a flat floor, and you land on it
+		return C.creative_y and (C.creative_y + 1) or 150
+	end
 
-	-- Position of a student's spot, or nil if they have no computer number.
-	function C.spot_pos(name)
+	-- Position of a student's spot, or nil if they have no computer number. With
+	-- area = "ocean" it is the same spot in the ocean area, on the sea floor.
+	function C.spot_pos(name, area)
 		local e = C.roster_get(name)
 		if not e or not e.computer then
 			return nil
 		end
-		return { x = e.computer * C.plot_width, y = SPOT_Y, z = e.z }
+		local cx, cz = C.plot_center(e, area == "ocean" and C.ocean_offset or 0)
+		return { x = cx, y = spot_y(), z = cz }
 	end
 
 	core.register_chatcommand("spot", {

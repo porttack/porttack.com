@@ -1,133 +1,74 @@
 ---
 layout: page
-title: "Build Lab: A Second World for Another Class"
+title: "Build Lab: Create or Reset a World"
 permalink: /build-lab/second-world/
 redirect_from:
   - /build-lab-second-world/
 ---
 
 <!-- DRAFT NOTES (delete before publishing)
-Copy-and-paste page for a second world (for example 3rd period) on the same server Mac. The whole block below was run end to end on the real 5.15.0 image
-in a scratch folder (with different port numbers, so it didn't touch a running server): the second server starts, loads VoxeLibre, and listens.
-NOT tested: joining the second server from a client. -->
+Replaces the earlier hand-pasted second-world steps with one script (build-lab/mod/new-world.sh). Tested on the real 5.15.0 image in a scratch folder: a fresh create (compose entry,
+mod, settings, roster, start), a refusal to delete without confirmation, and a confirmed wipe that saves a backup first and leaves one settings block. NOT tested: joining the new world from a
+client, or how 100 x 100 plots in a grid of 6 feel to students. -->
 
-For a second class that should have its own world, so the first class's builds stay untouched. You need the [Mac server setup](/build-lab/server-setup/) finished first and your first server working.
+How to make a new world for a class, or wipe one and start over, with one command. It's meant for a class that should have its own world, such as class 2, so the other class's builds stay untouched. You need the [Mac server setup](/build-lab/server-setup/) done and your first server working.
 
-Students join the same IP address with port `30001` instead of `30000`. Accounts, builds and settings are completely separate from the first world, and both can run at the same time.
+Each world is its own server on its own port. Students join the same address with that world's port. Accounts, builds and settings are separate, and both worlds can run at the same time.
 
-## 1. Create the second world: one paste
+| Server | Port | Folder |
+|---|---|---|
+| `luanti` | 30000 | `~/luanti/data` |
+| `luanti2` | 30001 | `~/luanti/data2` |
 
-Run this on the server Mac. It takes about two minutes. It does **not** stop or change the first server. Run it once.
+The survival world (`luanti3`, port 30002) has [its own page](/build-lab/survival-world/).
+
+## What the script does
+
+- Wipes the world if there is one, **after saving a backup** in your home folder. That deletes every build and **every account**, so students start over and pick new passwords.
+- Installs the classroom mod and applies the classroom settings: creative mode, no damage, no mobs, chat off, low mob limits, and **students can place and use only building blocks**. Potions, eggs, redstone, weapons, tools, food and everything else are off. To allow decorations such as fences, panes, torches and doors, see the settings on the [classroom mod page](/build-lab/classroom-mod/#settings).
+- Sets the plots to **100 × 100 blocks, in a grid of 6**: computers 1 to 6 are the first row, 7 to 12 the next, and so on. Students type `/spot` to get to theirs, so nobody types coordinates.
+- Builds the roster from your class list, so only your students can join.
+- Starts the server.
+
+It takes about two minutes. It asks you to type `yes` before it deletes anything.
+
+## 1. Your class list
+
+Put a file called `class.txt` in `~/luanti`, one student per line: first name, last name or last initial, then the computer number.
+
+```
+Eric Brown 7
+Emma N 10
+Maria De La Cruz 12
+```
+
+A line with no last name or initial, like `Ava 10`, is skipped, and the script tells you. Names become first name plus last initial with the right capitals: `EricB`, `EmmaN`, `MariaC`. Computer numbers should go up to about 36 for a grid of 6 rows.
+
+## 2. Run it
+
+On the server Mac, in Terminal:
 
 ```
 cd ~/luanti
-mkdir -p data2/games
-cp -R data/games/mineclone2 data2/games/
-
-grep -q "^  luanti2:" compose.yaml || cat >> compose.yaml <<'EOF'
-
-  luanti2:
-    image: lscr.io/linuxserver/luanti:5.15.0
-    container_name: luanti2
-    environment:
-      - PUID=1000
-      - PGID=1000
-      - TZ=America/Los_Angeles
-      - CLI_ARGS=--gameid mineclone2
-    volumes:
-      - ./data2:/config/.minetest
-    ports:
-      - 30001:30000/udp
-    restart: unless-stopped
-EOF
-
-docker compose up -d luanti2
-sleep 45
-docker compose stop luanti2
-
-cat >> data2/main-config/minetest.conf <<'EOF'
-
-# ---- Build Lab ----
-name = teacher
-server_announce = false
-max_users = 60
-motd = Build Lab. Your plot is your plot.
-disallow_empty_password = true
-default_privs = interact, fly, teleport
-enable_pvp = false
-enable_rollback_recording = true
-strict_protocol_version_checking = true
-creative_mode = true
-enable_damage = false
-mobs_spawn = false
-time_speed = 0
-max_block_send_distance = 8
-max_block_generate_distance = 6
-active_block_range = 2
-mcl_game_music = false
-vl_cavesounds = false
-flame_sound = false
-EOF
-
-sed -i '' 's/^creative_mode = false/creative_mode = true/; s/^enable_damage = true/enable_damage = false/' data2/worlds/world/world.mt
-docker compose start luanti2
-sleep 30
-docker compose ps
-docker compose logs luanti2 | tail -3
+curl -fsSL -o new-world.sh https://porttack.com/build-lab/mod/new-world.sh
+bash new-world.sh luanti2 class.txt
 ```
 
-When it finishes, `docker compose ps` should list both `luanti` and `luanti2` as running, and the last log line should end with `listening on [::]:30000`.
+Use `luanti` instead of `luanti2` to rebuild the world on port 30000. If the world already exists, it says so and asks you to type `yes`. Anything else cancels and nothing changes. When it's done, it prints the port to join.
 
-The settings are the same as the first world, with `teleport` already included for new accounts. If you changed the first world's settings and want this one to match, edit `data2/main-config/minetest.conf` and run `docker compose restart luanti2`.
-
-## Make the second world look like the first (same seed)
-
-Each world gets a random seed, so the second one can look very different, such as a desert or snow with no trees. To give it the same terrain as your first world, recreate it with the first world's seed. This only copies the landscape. It doesn't copy any builds. It deletes the second world, so only do it before anyone has built anything there. The first world isn't touched.
+If the roster couldn't be built, it says why and what to run. You can run that part on its own at any time:
 
 ```
 cd ~/luanti
-SEED=$(grep '^seed' data/worlds/world/map_meta.txt | head -1 | sed 's/.*= *//')
-echo "seed is $SEED"
-docker compose stop luanti2
-rm -rf data2/worlds/world
-printf '\nfixed_map_seed = %s\n' "$SEED" >> data2/main-config/minetest.conf
-docker compose start luanti2
-sleep 45
-docker compose stop luanti2
-sed -i '' 's/^creative_mode = false/creative_mode = true/; s/^enable_damage = true/enable_damage = false/' data2/worlds/world/world.mt
-docker compose start luanti2
-sleep 30
-docker compose logs luanti2 | tail -3
+curl -fsSL -o make-roster.sh https://porttack.com/build-lab/mod/make-roster.sh
+bash make-roster.sh class.txt data2
 ```
 
-The `echo` line prints the seed so you can see it worked. Accounts in the second world are deleted with it, so join as `teacher` again and run `/grantme all` and `/time 6000`.
+It tells you if it can't find `class.txt` or the world folder, lists the lines it skipped, and warns about duplicate names such as two `EricB`s. Fix those by hand with `nano data2/worlds/world/roster.txt`.
 
-## Keep 3rd period out of your first world
+## 3. Set yourself up
 
-Luanti remembers the last server a Mac joined, so a Mac that was on port 30000 in an earlier period may fill in 30000 again. The surest way to stop students from joining the first world is to turn that server off while the new class is in the room. Its world is saved, so nothing is lost.
-
-Before the new class arrives (and after the earlier class has finished):
-
-```
-cd ~/luanti
-docker compose stop luanti
-docker compose ps
-```
-
-`ps` should show only `luanti2` running. Anyone who tries port 30000 gets a connection timeout. When the new class is over, turn the first world back on:
-
-```
-cd ~/luanti
-docker compose start luanti
-```
-
-Be careful with `docker compose restart` and `docker compose up -d` with no name after them, because they apply to both servers. To work on only one, name it: `docker compose restart luanti2`.
-
-Also tell students to type the port every time, and put it on the board. The slides now say to use the port from the board. A student who ends up on the wrong port sees an empty world or can't connect, and you'll know from `/status` on each server.
-
-## 2. Set yourself up in the new world
-
-Accounts aren't shared between worlds, so do this again here. Join with the server's address and port **30001**, as `teacher`, before any student does. Pick a password. Then in the game, press `T` and type these two commands, one at a time:
+Join with the server's address and the new port as `teacher`, before any student does. Pick a password. In the game chat, type these two commands, one at a time:
 
 ```
 /grantme all
@@ -137,40 +78,33 @@ Accounts aren't shared between worlds, so do this again here. Join with the serv
 /time 6000
 ```
 
-`/grantme all` gives your account every privilege, including teleport, rollback and setting the time. Without it the owner account can't do those. It is saved, so you do it once.
+`/grantme all` gives your account every privilege. Without it the owner account can't use `/rollback`, `/time` and a few others. Then type `/roster` to see your class names.
 
-## 3. Tell the class
+## 4. Tell the class
 
-- **Server address:** the same as the first class.
-- **Port:** **30001** (this is the one thing that's different).
-- **Z:** since this is a separate world, 3rd period can use Z = 50 again. Put it on the board.
-- Everything else is the same: names, rules, spots, the teleport command.
+- **Address:** the same as before.
+- **Port:** the new one (30001 for `luanti2`).
+- Students join with their first name and last initial, with the same capitals as the roster. They choose a password the first time. The first time a name connects, Luanti asks them to confirm it.
+- Once in, each student types `/spot` to land on their own plot.
 
-## A survival world for free time
+## How the 100 × 100 grid is laid out
 
-For a change of pace there's a separate survival world with no plots, on port 30002. It's on [its own page](/build-lab/survival-world/), so your graded worlds aren't touched.
+With the settings above, a student's plot is 100 blocks wide and 100 long. Computer `n` sits in column `((n − 1) mod 6) + 1` and row `(n − 1) ÷ 6`. Its middle is at X = column × 100 and Z = 50 + row × 100. So computer 1 is at X = 100, Z = 50, which means its plot runs from X = 50 to 149 and Z = 0 to 99. Computer 7 is straight north of it, at Z = 150. A class of 30 fills a block about 600 across and 500 deep. Plots never overlap, and everything else is off limits to students.
 
-## Keeping both
+To change the layout later, edit `data2/main-config/minetest.conf` and restart that world. The settings are `classroom_plot_width`, `classroom_plot_length` and `classroom_plot_columns` (use `0` for one long row). They're explained on the [classroom mod page](/build-lab/classroom-mod/#settings).
 
-- `docker compose ps` should list `luanti` and `luanti2`.
-- Back up each world separately: `data/worlds` and `data2/worlds`.
-- Test the UDP path to port 30001 the same way you tested 30000: `nc -u -l 30001` on the server, then `echo hello | nc -u -w1 SERVER-IP 30001` from another Mac. School networks sometimes open ports one at a time.
-- To restart only this one: `docker compose restart luanti2`.
-- When the client version changes, change the tag on both services in `compose.yaml`, then run `docker compose pull && docker compose up -d`.
+## Keep other classes out
 
-## Starting this world over
-
-Don't do this with real student work in it. To reset the second world:
+Luanti remembers the last server a Mac joined, so a student might type the old port by habit. The surest way to keep a class out of a world is to turn that server off while the other class is in the room. Its world is saved.
 
 ```
 cd ~/luanti
-docker compose stop luanti2
-rm -rf data2/worlds/world
-docker compose start luanti2
-sleep 45
-docker compose stop luanti2
-sed -i '' 's/^creative_mode = false/creative_mode = true/; s/^enable_damage = true/enable_damage = false/' data2/worlds/world/world.mt
-docker compose start luanti2
+docker compose stop luanti
+docker compose start luanti
 ```
 
-Students' accounts go away with the world, including yours, so register `teacher` again and run `/grantme all`.
+Use `luanti2` for the world on 30001. Avoid `docker compose restart` and `docker compose up -d` with no name after them, since they apply to every server.
+
+## Starting over later
+
+Run the same command again. It backs up the world first, then wipes it, so you can recover it from the backup in your home folder if you need to. The backup's name looks like `luanti-backup-2026-12-07-0853-data2.tgz`.

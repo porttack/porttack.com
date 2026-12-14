@@ -11,7 +11,10 @@
 --   plots.lua    each student can build only in their own plot, plus /invite
 --   spots.lua    /spot sends a student to their plot, /spotall sends everyone
 --   viewing.lua  /visit, /gallery (everyone looks at the next plot) and /grade (staff walk the plots)
---   limits.lua   spawn eggs, TNT and lava buckets are off limits to students
+--   areas.lua    a hub world: neutral ground, and creative / survival / pvp areas
+--   ocean.lua    the ocean floor, water, sea life and wildlife
+--   portals.lua  the hub platform, the portals, and walking through them
+--   limits.lua   students can place and use only building blocks (an allowlist)
 --
 -- Staff are never frozen or locked. Staff means any account with the "server"
 -- privilege. The server owner has it automatically, and you can give it to another
@@ -36,6 +39,9 @@ dofile(modpath .. "/roster.lua")(C)
 dofile(modpath .. "/plots.lua")(C)
 dofile(modpath .. "/spots.lua")(C)
 dofile(modpath .. "/viewing.lua")(C)
+dofile(modpath .. "/areas.lua")(C)
+dofile(modpath .. "/ocean.lua")(C)
+dofile(modpath .. "/portals.lua")(C)
 dofile(modpath .. "/limits.lua")(C)
 
 -- An invisible entity that a frozen player is attached to. An attached player

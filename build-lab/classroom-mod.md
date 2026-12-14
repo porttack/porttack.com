@@ -26,7 +26,17 @@ Classes in separate worlds can all use Z = 50. Two classes in one world need row
 
 **Looking at each other's work.** `/visit NAME` lets anyone go and look at a classmate's plot, and the plot stays protected, so looking is all they can do. `/gallery` is a gallery walk: each press sends every student to the next classmate's plot, so the whole class moves through the room's builds together. `/grade` is for you: it takes you to each student's plot in turn, with the student's name and a count, so you can walk the class and grade.
 
-**Items students can't use.** Students can't place or use spawn eggs, TNT or the lava bucket. These are the things that fill a world with mobs, flames and lava and slow the server down. Staff are exempt. The list is a setting, `classroom_blocked_items`, in `data/main-config/minetest.conf`. The default is `group:spawn_egg, mcl_tnt:tnt, mcl_buckets:bucket_lava`, and a `group:` entry means every item in that group. Set it to `none` to block nothing. It stops a student's own placing and using. It doesn't stop a machine, so a dispenser wired up with redstone can still fire an egg.
+**What students can place and use (an allowlist).** Students can place and use only building blocks. Everything else is off by default: potions, spawn eggs, redstone parts, weapons, tools, food, buckets, TNT, and whatever turns up next. You don't have to think of each one, because anything not on the allowed list doesn't work for a student. They can still dig with their hands and still pick items up, and a student who tries to use something else gets "That item is not allowed in this class." Staff are exempt.
+
+VoxeLibre labels its plain building blocks (stone, wood, glass, wool, slabs, stairs, concrete and so on), about 1,000 of them, and that label is the default allowed list. The label is deliberately strict. It leaves out decorations, so fences, glass panes, torches, ladders, signs, flowers, doors and beds won't work until you allow them. Add one line to `data/main-config/minetest.conf` to allow all of those:
+
+```
+classroom_allowed_items = group:building_block, group:deco_block
+```
+
+`group:deco_block` also covers a few things you may not want, like mob spawners and anvils, so a short never-allowed list always wins. It's the setting `classroom_blocked_items`, and by default it holds spawn eggs, TNT, the lava bucket, mob spawners and bedrock. You can allow any single item by name, such as `mcl_blackstone:blackstone` (blackstone and basalt aren't labelled as building blocks). It stops a student's own placing and using. It doesn't stop a machine, so a dispenser wired up with redstone can still fire an egg.
+
+To go back to the old behavior, where everything works except a list, set `classroom_item_mode = blocklist`. That's right for a survival world, where students need tools and food. `classroom_item_mode = off` removes the item rules altogether.
 
 **Who's on, and who was.** The mod keeps a log of every join, leave and refusal with the network address each came from. If a student's name turns up from an address it hasn't used before, any staff member online gets an alert. `/who` shows who is on now.
 
@@ -79,23 +89,14 @@ AvaL 3 100
 - A name with no computer number can join but has no strip, so they can't build until you add one. In class, `/roster add EricB 7` does it in seconds.
 - The file is read again every time someone tries to join, so you can edit it without a restart.
 
-To make the roster from a class list, put it in `~/luanti/class.txt`, one student per line: first name, last name or last initial, then the computer number. A line with no last name or initial, like `Ava 10`, is skipped and the command says so. This **replaces** the whole roster file. The same command is on the [commands page](/build-lab/commands/#build-the-roster-from-classtxt) for you to copy.
+To make the roster from a class list, put it in `~/luanti/class.txt`, one student per line: first name, last name or last initial, then the computer number. This replaces the whole roster file. Run it from `~/luanti`, and use `data` instead of `data2` for the world on 30000:
 
 ```
-Eric Brown 7
-Emma N 10
-Maria De La Cruz 12
+curl -fsSL -o make-roster.sh https://porttack.com/build-lab/mod/make-roster.sh
+bash make-roster.sh class.txt data2
 ```
 
-For the world on port 30001 (use `data` instead of `data2` for the world on 30000):
-
-```
-cd ~/luanti
-tr -d '\r' < class.txt | awk 'NF>=2 { comp=""; n=NF; if ($NF ~ /^[0-9]+$/) { comp=$NF; n=NF-1 } if (n<2) { print "NO LAST NAME, skipped: " $0 > "/dev/stderr"; next } name=toupper(substr($1,1,1)) tolower(substr($1,2)) toupper(substr($n,1,1)); print name (comp != "" ? " " comp : "") }' > data2/worlds/world/roster.txt
-cat data2/worlds/world/roster.txt
-```
-
-It writes `EricB 7`, `EmmaN 10` and `MariaC 12`, taking the last initial from the word before the number. Leave the numbers off if you don't know them yet and add them in class with `/roster add NAME 7`. Fix any duplicate names by hand, for example `EricB2`.
+It writes `EricB 7`, `EmmaN 10` and `MariaC 12` from `Eric Brown 7`, `Emma N 10` and `Maria De La Cruz 12`. If it can't find a file, it says so. It lists any line it skipped and warns about duplicates. Fix duplicate names by hand, for example `EricB2`. To make a whole new world with a roster, see [Create or Reset a World](/build-lab/second-world/).
 
 Don't also run the separate `whitelist` mod. The roster does the same job.
 
@@ -145,10 +146,19 @@ These all go in `data/main-config/minetest.conf` (or `data2/...`), and need a re
 | Setting | Default | What it does |
 |---|---|---|
 | `classroom_default_z` | 50 | The class row for roster lines with no Z. |
-| `classroom_plot_width` | 20 | How wide a plot is, and the spacing between computer numbers. |
+| `classroom_plot_width` | 20 | How wide a plot is, and the spacing between plots. |
 | `classroom_plot_length` | 100 | How long a plot is. |
+| `classroom_plot_columns` | 0 | Plots per row. `0` puts every computer in one long row along X. With `6`, computers 1 to 6 are the first row, 7 to 12 the next, and so on, which keeps a class in a compact block. The new-world script uses 6. |
+| `classroom_hub` | false | Turn on the [hub world](/build-lab/hub-world/): a neutral hub and creative, survival and PvP areas reached by portals. |
+| `classroom_hub_y` | 200 | Height of the hub platform. |
+| `classroom_creative_y` | 250 | Height of the flat grass floor the plots sit on in a hub world. |
+| `classroom_ocean_depth` | 24 | How deep the water is in the ocean area of a hub world. |
+| `classroom_ocean_wildlife` | 10 | Fish and squid to keep near each student in the ocean area. 0 turns them off. |
+| `classroom_max_computer` | 36 | The highest computer number, which sizes the creative area in a hub world. |
 | `classroom_plots` | true | Set to `false` to switch plots off, for a world where students need to dig anywhere, such as a [survival world](/build-lab/survival-world/). The roster, the lock and the other tools still work. |
-| `classroom_blocked_items` | spawn eggs, TNT, lava bucket | Items students can't place or use. `none` blocks nothing. |
+| `classroom_item_mode` | `allowlist` | `allowlist`: students can use only the allowed items. `blocklist`: everything works except the never-allowed list (for survival). `off`: no item rules. |
+| `classroom_allowed_items` | `group:building_block` | What counts as allowed in allowlist mode. Item names and `group:` entries, separated by commas. Add `group:deco_block` for decorations. |
+| `classroom_blocked_items` | spawn eggs, TNT, lava bucket, mob spawner, bedrock | Never allowed, even if the allowed list covers it. `none` for nothing. |
 
 ## Gallery walk and grading
 
@@ -198,7 +208,7 @@ None of this has been used by a real student yet. Before class, join as `teacher
 6. **Freeze and pause.** `/freeze` should hold the student in place. `/pause` should add a banner. `/resume` should undo both.
 7. **Who is on.** As teacher, type `/who`, `/logins` and `/activity 10`. You should see the student, the address and the joins. Then join as the same student name from a different Mac. You should get an alert about a new address.
 8. **Gallery and grading.** With two or more students on the roster, `/lock`, then `/gallery`. Each student should land at the next classmate's plot. Try `/gallery stop`. Then, as teacher, try `/grade`, `/grade next` and `/grade list`.
-9. **Blocked items.** As a student, find a spawn egg, TNT and a lava bucket in your inventory (press `I` and search) and try to place each one. You should get "That item is not allowed in this class." As teacher, the same items should work.
+9. **Allowed and not allowed.** As a student, place a stone block, a slab and a glass block. They should work. Then try a torch, a sword, a spawn egg, TNT and a lava bucket. Each should be refused with "That item is not allowed in this class." Try eating or drinking something too. As teacher, all of those should work.
 10. **Anything unusual.** If you find another way to flood the world with something, tell me which.
 
 If any step doesn't work, tell me what you saw and I'll fix it.

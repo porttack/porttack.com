@@ -1,0 +1,139 @@
+---
+layout: page
+title: "Build Lab: The Hub World"
+permalink: /build-lab/hub-world/
+---
+
+<!-- DRAFT NOTES (delete before publishing)
+One world with a neutral hub and four places reached by portals, run natively on a Mac with no Docker (build-lab/mod/hub-local.sh).
+Tested with REAL Luanti 5.15.0 clients on macOS, scripted by a test mod, in scratch folders: a student walked through every portal and a teacher (staff) account
+walked through three of them. About 70 checks pass. The one check that failed was a wrong expectation in the test (the layer below an exhibit floor), re-checked directly.
+NOT tested: how it looks (nobody has seen the platform, portals or labels by eye), walking into a portal by hand (the test moved the player into it), two real students
+fighting, arrows, hunger and death, a whole class at once, the load of generating map in the survival and PvP areas, and the --terminal console. -->
+
+One world on one port. Students start on neutral ground in the sky, the **hub**, and walk through one of five gates. Each place has its own rules, and the rules follow the student. A text label for each portal is shown on the screen of anyone standing in the hub, so you don't have to know the colors.
+
+| Place | Portal | Game mode | Building | Fighting | Items |
+|---|---|---|---|---|---|
+| **Hub** | | creative | nobody builds | none | building blocks only |
+| **Creative** | blue | creative | only in your own 100 × 100 plot, on a flat grass floor | none | building blocks only |
+| **Ocean** | teal | creative | only in your own 100 × 100 plot, on the sea floor under 24 blocks of water | none | building blocks only |
+| **Survival** | green | survival | dig and build anywhere | none between students | everything except spawn eggs, TNT, the lava bucket, spawners and bedrock |
+| **Survival with PvP** | red | survival | dig and build anywhere | students can hurt each other | same as survival |
+| **Museum** | gold | creative | look only | none | building blocks only |
+
+- **Landings are always on solid ground,** never a drop from the sky. The creative portal puts a student in the middle of their own plot if they're on the roster with a computer number, and in the middle of the creative area if not. The survival portals find a spot on land, away from the sea and beaches, and prefer high ground.
+- **The creative area is a flat grass floor** in the sky at height 250, so every plot is level and dry. Natural terrain can be sea or mountain, which is no place to build.
+- **The sea floor is a habitat map, not a flat sand sheet.** Large patches of coral reef (living, with about a third bleached and dead, to talk about what bleaching does), rocky ground with gravel and sea pickles, seagrass meadow, kelp forest (4 to 15 blocks tall), and hydrothermal vent chimneys of basalt and blackstone with magma on top. These follow the kinds of environments the MATE manuals ask students to know. The 11 × 11 patch in the middle of every plot stays clear sand, so a plot starts flat. Fish, salmon, squid and glow squid spawn near students in the ocean, topped up every 15 seconds. VoxeLibre has no crabs, basket stars, turtles or whales, so those are not here. The setting `classroom_ocean_wildlife` (default 10) is how many animals to keep near each student; 0 turns them off.
+- **The ocean is the same layout under water.** Each student's plot is on a sand floor with 24 blocks of water above it, held in by an invisible wall. Blocks can be placed in water, and in creative mode students can't drown. They land on the sea floor in the middle of their own plot.
+- **Walking from one place to another swaps the student's inventory,** so what they carry in survival stays in survival, and what they built up in creative is there when they come back. The survival area and the PvP area each keep their own.
+- **Staff are switched too,** so you see what a student sees, and survival really is survival for you. But you're never held in an area or limited in what you can build. `/gamemode creative` changes yours.
+- A student found outside every place is sent back to the hub, and `/hub` takes anyone home.
+
+This runs on a Mac with no Docker. The Luanti app you already have is the server.
+
+## 1. Run it
+
+On the Mac that will run the server, in Terminal:
+
+```
+mkdir -p ~/luanti-hub && cd ~/luanti-hub
+curl -fsSL -o hub-local.sh https://porttack.com/build-lab/mod/hub-local.sh
+bash hub-local.sh
+```
+
+The first time it downloads what it needs (the Luanti app if you don't have one, and the VoxeLibre game, checked against a known checksum), builds the world, and starts the server in that Terminal window. It takes a minute or two, and the hub, the museum and the creative floor are built on the first start. Everything lives in the folder `~/luanti-hub`, and your normal Luanti data isn't touched. Press Control-C, or close the window, to stop it.
+
+- **A different port:** `PORT=30001 bash hub-local.sh`. The default is 30000.
+- **A class list for the roster:** put `class.txt` in the folder you run it from, one student per line, like `Eric Brown 7`. The script builds the roster, so only your students can join, and the computer number decides each plot. Without one, anyone who can reach the server can join.
+- **Starting over:** `bash hub-local.sh reset` saves a backup in your home folder, wipes the world, and sets it up again.
+- **Keep the Mac awake** while it runs, or the server stops: `caffeinate -i bash hub-local.sh`.
+- **Updating the mod** after a change on this site: run `bash hub-local.sh` again. It downloads the latest files and restarts the server. If the hub layout changed, it rebuilds the hub by itself.
+
+## 2. Join it and look around
+
+1. Open the Luanti app. Go to Join Game, enter `localhost` and the port (or the Mac's network address, from other computers), and the name `teacher`. Choose a password.
+2. In the game chat, type `/grantme all`. The owner account doesn't get teleport, time or rollback until you do.
+3. You're standing at the middle of a round hub platform. Five gates stand on an arc in front of you, like a semicircle, about 24 blocks away. Each is an upright iron ring with nine glowing chevrons and a glowing disc across the middle, in the style of a Stargate: blue for creative, teal for the ocean, green for survival, red for survival with PvP, gold for the museum. The name of each is shown on your screen.
+4. Walk into a portal. `/hub` goes home. `/area creative`, `/area ocean`, `/area survival`, `/area pvp` and `/area museum` take you straight to a place. `/hub status` says how many students are in each. `/hub build` rebuilds the platform if you break it. The museum, creative and ocean floors are built once and then left alone, because students' work lives there. `/hub rebuild ocean` (or `museum`, `creative`) erases that floor and builds it again.
+
+## 3. The museum
+
+The museum is a gallery of good builds. For now it copies creative plots, not ocean plots. Students can walk and fly around it and look, but they can't build, break or change anything. You put builds in by copying a student's plot.
+
+```
+/museum add EricB My Dragon
+```
+
+That copies EricB's plot (everything from the lowest ground in it up to the highest build, at most 120 blocks tall) into the next free exhibit, and puts "EricB: My Dragon" on the screen of anyone in the museum. The build lines up with the museum floor. It takes a few seconds. Notes:
+
+- The student has to be on the roster with a computer number, because that's how the plot is found.
+- Blocks and their rotation are copied. **Chest contents and sign text are not.** Neither are animals or other moving things.
+- There are 36 exhibits, each 100 × 100, in a grid of 6, with a plaza at the entrance and a return portal to the hub.
+- `/museum list` shows what's in it. `/museum go` takes you to the plaza, and `/museum go 3` to exhibit 3. `/museum remove 3` clears exhibit 3. The student's own plot is not changed by any of this.
+
+## 4. Test it as a student
+
+Staff aren't limited, so to see the building and item rules you need a non-staff account. The easiest is a second Luanti window on the same Mac with its own settings, so it doesn't disturb your teacher window:
+
+```
+mkdir -p ~/luanti-hub/testclient
+HOME=~/luanti-hub/testclient ~/Applications/luanti.app/Contents/MacOS/luanti
+```
+
+(Use the path to your Luanti app if it isn't in `~/Applications`.) A second Luanti opens. Join as a name that isn't `teacher`, such as `TestS`. If you made a roster, the server will refuse the name until you add it, so in your teacher window type `/roster add TestS 1`.
+
+Then walk the student through this list:
+
+1. **Hub.** You start on the platform, in creative mode. You can fly. You can't place or break anything. Try a sword or a potion: it says "That item is not allowed here." Look for the five text labels.
+2. **Creative portal.** You land on the grass floor, in the middle of your plot. You can place building blocks in your plot only, and not outside it.
+   **Ocean portal.** You land on the sea floor under water, in the middle of your plot. Place some blocks. They replace the water. You can swim up to the surface, and you can't drown.
+3. **`/hub`, then the survival portal.** You land on land somewhere in the survival area, after a moment while the map is made. You're in survival mode: no flying, an empty inventory, and the creative items are not with you.
+4. Dig and place something. Check that a sword and food work. Spawn eggs and TNT shouldn't.
+5. **`/hub` again.** Your creative inventory is back, and the survival things are gone.
+6. **The PvP portal.** Same as survival, with a separate inventory. With a second student account in this area, you should be able to hurt each other. In the survival area you shouldn't.
+7. **The museum portal.** You can look and fly, and nothing can be changed. After you've copied a plot in with `/museum add`, its exhibit and label are there.
+8. Fly or walk out of an area's edge. You should be sent back to the hub.
+
+## What's tested
+
+Real Luanti clients joined the server and a test mod walked them through the portals, checking each step. A student account went through all five portals, and a staff account through the creative, survival and ocean ones. About 85 checks pass, covering:
+
+- the starting spot, the round platform and wall, the five gates (ring, chevrons and a two-thick disc, with the end two facing sideways), and the five text labels with the right names
+- the game mode in every place, flying on and off, and the inventory swap in both directions
+- landing on solid ground with no fall damage, in the creative area (on the flat floor, in the middle of the student's own plot), and in survival and PvP (on land, in plains, savanna and forest biomes)
+- the ocean (a real client saw salmon, squid and tropical fish arrive near a student, and a saved-map read showed all five habitats, kelp heights 4 to 15, and clear landing patches): landing under water on the sand floor, the water being 24 deep with air above it, the invisible wall, no damage under water, building only in your own ocean plot, and a block replacing water
+- who can build where, the item rules in each place, and the rule against fighting outside the PvP area
+- copying a built plot into the museum, with blocks, rotation and the floor in the right place
+- the museum being look-only
+- a student outside every place being sent back to the hub
+- staff being switched into each place's mode like a student
+
+What isn't tested yet: how any of it looks (nobody has seen the platform, the portals or the labels), walking into a portal by hand (the test moved the player into it, which runs the same code), two real students fighting, arrows, hunger and death, a whole class joining at once, and how heavy it is for the server when 30 students are spread over the survival and PvP areas.
+
+## Where things are
+
+| | |
+|---|---|
+| Hub | a round platform 68 blocks across at height 200 around X 0, Z 0, with an invisible wall round it |
+| Creative area | X 40 to 660, Z −10 to 610, a flat grass floor at height 250 with your 100 × 100 plots in a grid of 6 |
+| Survival area | X 3000 to 5000, Z −1000 to 1000, natural terrain |
+| PvP area | X 7000 to 9000, Z −1000 to 1000, natural terrain |
+| Museum | X 11900 to 12800, Z −50 to 800, a flat floor at height 250 |
+| Ocean | X 15040 to 15660, Z −10 to 610, a sand floor at height 250 under 24 blocks of water |
+
+The settings are in `~/luanti-hub/minetest.conf`: `classroom_hub` (on), `classroom_hub_y` (200), `classroom_creative_y` (250), `classroom_ocean_depth` (24), `classroom_ocean_wildlife` (10), `classroom_max_computer` (36), and the plot and item settings from the [classroom mod page](/build-lab/classroom-mod/#settings). Restart the server after you change one. The server log is `~/luanti-hub/server.log`.
+
+## Later: ocean work, submarines and robots
+
+**Building under water works now.** In VoxeLibre, blocks can be placed in water, and creative players take no drowning damage. Things that don't work yet: clearing air pockets (a sponge soaks up water, but sponges may not be on the allowed list), and anything that moves.
+
+**Submarines and robots are possible, but they're new work, and VoxeLibre doesn't have them.** It has boats and minecarts and pistons that push blocks, but no submarines and nothing programmable that moves. Here is the path I'd take, in order, and what each needs:
+
+1. **A drivable submarine or ROV.** A vehicle the student sits in or flies by hand: forward and back, turn, up and down, slow underwater, and stopped by blocks. I can write that as a new thing in the mod. It's a moderate piece of work, and the risks are that it stays smooth over a network and doesn't get stuck in builds.
+2. **A tethered ROV with a camera view,** driven from a control seat, with tasks to complete (inspect a pipe, collect an object, place something on a marker). That fits your ROV class directly. Camera views are harder, and I haven't checked what the game can do.
+3. **A programmable robot.** A student writes short Lua that moves it (`forward(3)`, `turn()`, `grab()`), running in a sandbox with limits, the way the Luacontroller already does for doors. It's the most valuable and the most work, and the sandbox has to be safe so one student's code can't hurt the server.
+
+Latitude and longitude, state names and countries, from your earlier list, could each be an area on a map with labelled places. An underwater settlement area could be the ocean with a seabed built to look like a site. None of these is built.
+
+If you want a text console for the server, start it with `TERMINAL=1 bash hub-local.sh`. That console isn't tested here.

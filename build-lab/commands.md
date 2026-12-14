@@ -77,25 +77,15 @@ Emma N 10
 Maria De La Cruz 12
 ```
 
-A line with no last name or initial, like `Ava 10`, is skipped, and the command prints a message about it. This **replaces** the whole roster file, so names you added by hand in the game are lost.
-
-For the world on port 30001 (`luanti2`):
+This **replaces** the whole roster file. If it can't find `class.txt` or the world folder, it says so and shows what it can see. It lists any line it skipped, such as one with no last initial, and warns about duplicate names. For the world on port 30001 (`data2`):
 
 ```
 cd ~/luanti
-tr -d '\r' < class.txt | awk 'NF>=2 { comp=""; n=NF; if ($NF ~ /^[0-9]+$/) { comp=$NF; n=NF-1 } if (n<2) { print "NO LAST NAME, skipped: " $0 > "/dev/stderr"; next } name=toupper(substr($1,1,1)) tolower(substr($1,2)) toupper(substr($n,1,1)); print name (comp != "" ? " " comp : "") }' > data2/worlds/world/roster.txt
-cat data2/worlds/world/roster.txt
+curl -fsSL -o make-roster.sh https://porttack.com/build-lab/mod/make-roster.sh
+bash make-roster.sh class.txt data2
 ```
 
-For the world on port 30000 (`luanti`):
-
-```
-cd ~/luanti
-tr -d '\r' < class.txt | awk 'NF>=2 { comp=""; n=NF; if ($NF ~ /^[0-9]+$/) { comp=$NF; n=NF-1 } if (n<2) { print "NO LAST NAME, skipped: " $0 > "/dev/stderr"; next } name=toupper(substr($1,1,1)) tolower(substr($1,2)) toupper(substr($n,1,1)); print name (comp != "" ? " " comp : "") }' > data/worlds/world/roster.txt
-cat data/worlds/world/roster.txt
-```
-
-Both finish by printing the roster so you can check it. You don't need to restart anything.
+For the world on port 30000, use `data` instead of `data2`. To make a whole new world as well, see [Create or Reset a World](/build-lab/second-world/).
 
 ## Lower the mob limits
 
@@ -204,6 +194,12 @@ echo hello | nc -u -w1 SERVER-IP 30001
 /status
 /who
 /logins
+/hub
+/hub status
+/area ocean
+/area survival
+/museum add EricB My Dragon
+/museum list
 /time 6000
 /privs TestS
 /grant TestS teleport

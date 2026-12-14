@@ -16,7 +16,7 @@ What's different from the build-lab worlds:
 - **Survival mode.** Students have to gather materials, craft and eat. Nothing is handed to them in a menu, and damage is on.
 - **Peaceful mobs only.** Animals appear, hostile ones don't. The mob limits are low, 40 in the world and 8 per player.
 - **No plots.** Plots would block students from digging anywhere but their own strip, which defeats survival. Everyone can dig anywhere. Treat anything built here as unprotected, and say so up front.
-- **Still controlled.** The classroom mod is installed, so `/freeze`, `/lock`, `/pause`, `/who` and the activity log work. Spawn eggs, TNT and the lava bucket are still blocked, and explosions and mobs can't break blocks. Chat is still off, and the roster still decides who can join if you give the world one.
+- **Still controlled.** The classroom mod is installed, so `/freeze`, `/lock`, `/pause`, `/who` and the activity log work. Survival needs tools and food, so the item rule here is a short never-allowed list (spawn eggs, TNT, the lava bucket, mob spawners and bedrock) and not the building-blocks-only list from the other worlds, and explosions and mobs can't break blocks. Chat is still off, and the roster still decides who can join if you give the world one.
 
 This matches the "sandbox" idea in the [plan](/build-lab/): a place for free time that isn't graded, kept apart from the graded work so it can never be used as a reward or a punishment.
 
@@ -80,7 +80,8 @@ mcl_game_music = false
 vl_cavesounds = false
 flame_sound = false
 classroom_plots = false
-classroom_blocked_items = group:spawn_egg, mcl_tnt:tnt, mcl_buckets:bucket_lava
+classroom_item_mode = blocklist
+classroom_blocked_items = group:spawn_egg, mcl_tnt:tnt, mcl_buckets:bucket_lava, mcl_mobspawners:spawner, mcl_core:bedrock
 EOF
 
 echo "load_mod_classroom = true" >> data3/worlds/world/world.mt
