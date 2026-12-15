@@ -508,6 +508,52 @@ return function(C)
 		end)
 	end
 
+	-- Plot edges in the creative area. Each plot's border is laid in the floor layer
+	-- (stone brick, with glowstone corners), so a student can see where their plot ends
+	-- before the game refuses a block. Only the floor layer changes: nothing built on
+	-- top of it is touched, so this is safe to run over a floor students are using.
+	local function mark_creative_plots(callback)
+		local brick = core.get_content_id(node("mcl_core:stonebrick", "mcl_core:stone"))
+		local glow = core.get_content_id(node("mcl_nether:glowstone", node("mcl_core:goldblock", "mcl_core:stonebrick")))
+		local b = C.area_boxes.creative
+		local z0 = tonumber(core.settings:get("classroom_default_z")) or 50
+		local max_n = tonumber(core.settings:get("classroom_max_computer")) or 36
+		local n = 1
+		local function one_batch()
+			local stop = math.min(n + 9, max_n)
+			while n <= stop do
+				local r = C.plots_of({ computer = n, z = z0 })[1]
+				if r and r.x1 >= b.x1 and r.x2 <= b.x2 and r.z1 >= b.z1 and r.z2 <= b.z2 then
+					local vm = VoxelManip()
+					local emin, emax = vm:read_from_map({ x = r.x1, y = CY, z = r.z1 }, { x = r.x2, y = CY, z = r.z2 })
+					local area = VoxelArea:new({ MinEdge = emin, MaxEdge = emax })
+					local data = vm:get_data()
+					for z = r.z1, r.z2 do
+						for x = r.x1, r.x2 do
+							local on_x = x == r.x1 or x == r.x2
+							local on_z = z == r.z1 or z == r.z2
+							if on_x or on_z then
+								data[area:index(x, CY, z)] = (on_x and on_z) and glow or brick
+							end
+						end
+					end
+					vm:set_data(data)
+					vm:write_to_map(false)
+				end
+				n = n + 1
+			end
+			if n <= max_n then
+				core.after(0.2, one_batch)
+			else
+				core.log("action", "[classroom] creative plot edges marked for " .. max_n .. " computers")
+				if callback then
+					callback()
+				end
+			end
+		end
+		one_batch()
+	end
+
 	-- Build the hub: a round platform with an invisible wall and the five gates. Done with
 	-- a VoxelManip, which also clears any earlier layout. Returns true and a message.
 	function C.build_hub()
@@ -597,8 +643,20 @@ return function(C)
 		end
 		step("museum", build_museum, function()
 			step("creative", build_creative_floor, function()
-				step("ocean", C.build_ocean, function()
-					core.log("action", "[classroom] all areas are built")
+				local function then_ocean()
+					step("ocean", C.build_ocean, function()
+						core.log("action", "[classroom] all areas are built")
+					end)
+				end
+				-- edges are marked once per floor size (and again after a rebuild or extension)
+				local key = "creative_marks"
+				local want = C.area_boxes.creative.z2 .. "-" .. (core.settings:get("classroom_max_computer") or "")
+				if storage:get_string(key) == want then
+					return then_ocean()
+				end
+				mark_creative_plots(function()
+					storage:set_string(key, want)
+					then_ocean()
 				end)
 			end)
 		end)
@@ -609,6 +667,7 @@ return function(C)
 			return false, "Usage: /hub rebuild museum, creative or ocean"
 		end
 		storage:set_string(name .. "_built", "")
+		storage:set_string("creative_marks", "")
 		if name == "museum" then
 			registry.slots = {}
 			save_registry()
