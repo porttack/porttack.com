@@ -1,0 +1,107 @@
+---
+title: "Build Lab Student Cheat Sheet"
+permalink: /build-lab/student-sheet/
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Build Lab Student Cheat Sheet</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --ink: #1b1f23; --rule: #9aa0a6; --muted: #57606a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e9edf1; color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    font-size: 11pt; line-height: 1.3; }
+  .tools { max-width: 8.5in; margin: 16px auto; padding: 12px 18px; background: #fff;
+    border: 1px solid #d0d7de; border-radius: 8px; font-size: 14px; }
+  .tools p { margin: 0 0 8px; color: var(--muted); }
+  .tools button { padding: 8px 16px; font-size: 14px; border-radius: 6px; cursor: pointer;
+    border: 1px solid #2a7ae2; background: #2a7ae2; color: #fff; }
+  .sheet { width: 8.5in; height: 11in; margin: 16px auto; background: #fff; padding: 0.5in;
+    box-shadow: 0 2px 14px rgba(0,0,0,0.18); overflow: hidden; }
+  h1 { font-size: 18pt; margin: 0 0 4px; }
+  h2 { font-size: 11.5pt; margin: 10px 0 4px; border-bottom: 1.5px solid var(--ink); padding-bottom: 1px; }
+  p { margin: 0 0 5px; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 4px; }
+  th, td { border: 1px solid var(--ink); padding: 2px 6px; text-align: left; vertical-align: top; }
+  th { background: #f1f3f5; }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.95em; font-weight: 700; }
+  td.cmd { white-space: nowrap; width: 2.35in; }
+  ul { margin: 0 0 5px; padding-left: 1.15em; }
+  li { margin: 0 0 2px; }
+  .cols { columns: 2; column-gap: 0.3in; }
+  .cols h2:first-child { margin-top: 0; }
+  .cols table, .cols ul, .cols p { break-inside: avoid; }
+  .sw { display: inline-block; width: 0.9em; height: 0.9em; border: 1px solid var(--ink); vertical-align: -1px; margin-right: 4px; }
+  .note { font-size: 8.5pt; color: var(--muted); }
+  @media print {
+    body { background: #fff; }
+    .tools { display: none; }
+    @page { size: letter; margin: 0.5in; }
+    .sheet { width: auto; height: 10in; margin: 0; padding: 0; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="tools">
+  <p>One side of one sheet for students: the places, the commands and what to do when something won't work.</p>
+  <button type="button" onclick="window.print()">Print</button>
+</div>
+
+<div class="sheet">
+  <h1>Build Lab Cheat Sheet</h1>
+  <p>You start in the <b>hub</b>. Walk into a glowing gate to go somewhere. Each place has its own rules.</p>
+
+  <h2>The places</h2>
+  <table>
+    <tr><th>Gate</th><th>Place</th><th>What you can do there</th></tr>
+    <tr><td style="white-space:nowrap"><span class="sw" style="background:#3b82f6"></span>Blue</td><td><b>Creative</b></td><td>Build on a flat grass floor, in your own plot only.</td></tr>
+    <tr><td style="white-space:nowrap"><span class="sw" style="background:#14b8a6"></span>Teal</td><td><b>Ocean</b></td><td>Build on the sea floor, under water, in your own plot only.</td></tr>
+    <tr><td style="white-space:nowrap"><span class="sw" style="background:#22c55e"></span>Green</td><td><b>Survival</b></td><td>Gather, craft and build anywhere. Students can't hurt each other.</td></tr>
+    <tr><td style="white-space:nowrap"><span class="sw" style="background:#ef4444"></span>Red</td><td><b>Survival with PvP</b></td><td>Same as survival, but students can hurt each other. If you die, you lose what you were carrying.</td></tr>
+    <tr><td style="white-space:nowrap"><span class="sw" style="background:#eab308"></span>Gold</td><td><b>Museum</b></td><td>Look at the best builds. You can't change anything.</td></tr>
+  </table>
+  <p>Survival and PvP are separate for each class, so what you build there is only shared with your class.</p>
+
+  <h2>Commands</h2>
+  <p>Press <code>T</code>, type the command, press Enter. Type names exactly, with capital letters.</p>
+  <table>
+    <tr><td class="cmd"><code>/hub</code></td><td>Go back to the hub from anywhere.</td></tr>
+    <tr><td class="cmd"><code>/spot</code></td><td>Go to the middle of your own plot.</td></tr>
+    <tr><td class="cmd"><code>/invite NAME</code></td><td>Let a classmate build in your plot.</td></tr>
+    <tr><td class="cmd"><code>/uninvite NAME</code></td><td>Take that back.</td></tr>
+    <tr><td class="cmd"><code>/visit NAME</code></td><td>Go and look at a classmate's plot. Look, don't change anything.</td></tr>
+  </table>
+
+  <h2>Your plot</h2>
+  <ul>
+    <li>Your plot is 100 blocks by 100 blocks. Its edge is a line of <b>stone brick</b>, with a glowing <b>glowstone</b> block at each corner.</li>
+    <li>You can place and break blocks only inside your own plot. Everything outside it is protected, including other students' plots.</li>
+    <li>Your invitation to a friend ends when the server restarts. Ask again with <code>/invite</code>.</li>
+  </ul>
+
+  <h2>When something won't work</h2>
+  <table>
+    <tr><th style="width:2.6in">Problem</th><th>Try this</th></tr>
+    <tr><td>I can't place or break a block.</td><td>You are probably outside your plot. Type <code>/spot</code>, then look for the brick edge.</td></tr>
+    <tr><td>I can't find my plot or I'm lost.</td><td><code>/spot</code> brings you to your plot. <code>/hub</code> brings you to the hub.</td></tr>
+    <tr><td>A gate won't let me in.</td><td>It may be closed for the class right now. Ask your teacher.</td></tr>
+    <tr><td>My friend can't build in my plot.</td><td>Check the spelling and capitals in <code>/invite NAME</code>.</td></tr>
+    <tr><td>I'm in the wrong place.</td><td><code>/hub</code>, then walk through the right gate.</td></tr>
+  </table>
+
+  <h2>Class rules</h2>
+  <ul>
+    <li>Build in your own plot. Ask before you build in a friend's.</li>
+    <li>Don't break or take things that aren't yours.</li>
+    <li>Fighting is for the red gate only.</li>
+  </ul>
+
+  {% include license-footer.html %}
+</div>
+
+</body>
+</html>
