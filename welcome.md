@@ -5,7 +5,7 @@
 layout: page
 title: About Eric Brown
 permalink: /about/
-image: https://porttack.com/docs/assets/images/porttack-about-collage.png
+image: https://porttack.com/docs/assets/images/porttack-signature.png
 ---
 
 <style>
