@@ -5,7 +5,7 @@
 layout: page
 title: About Me
 permalink: /about/
-image: https://porttack.com/docs/assets/images/porttack-signature.png
+image: https://porttack.com/docs/assets/images/porttack-link-preview.png
 ---
 
 <style>
