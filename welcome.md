@@ -3,8 +3,9 @@
 # To modify the layout, see https://jekyllrb.com/docs/themes/#overriding-theme-defaults
 
 layout: page
-title: About Me
+title: About Eric Brown
 permalink: /about/
+image: https://porttack.com/docs/assets/images/porttack-about-collage.png
 ---
 
 <style>
