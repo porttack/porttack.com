@@ -3,7 +3,7 @@
 # To modify the layout, see https://jekyllrb.com/docs/themes/#overriding-theme-defaults
 
 layout: page
-title: About Eric Brown
+title: About Me
 permalink: /about/
 image: https://porttack.com/docs/assets/images/porttack-signature.png
 ---
