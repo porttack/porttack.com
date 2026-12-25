@@ -9,7 +9,7 @@ excerpt_separator: <!--more-->
 ---
 
 <!-- DRAFT NOTES (delete before publishing)
-Short version of the Build Lab for administrators and the public. The long plan, with every detail, is at /build-lab/ and carries the same standards widget.
+Short version of the Build Lab for administrators and the public. The long plan, with every detail, is now at https://luanti-classroom.porttack.com/plan/ (moved 2026-12-25). It no longer carries the standards widget: that was left behind in the move and needs a decision.
 - Date and publish status are yours. Filename date is 2026-12-02. Category is `draft`.
 - The earlier "What I don't know yet" section was cut at your request. The open questions (attention over a semester, supervising 50 screens) are still in the full plan.
 - The privacy sentence keeps the long plan's "confirm with the records officer" advice and makes no legal claims. The legal detail stays on the plan page.
@@ -51,4 +51,4 @@ The same world can teach computer science. The game already has wiring in the st
 - **Safety:** in-game text chat is off, and students talk out loud in the room. The server records who placed and removed blocks, so damage is traceable and can be undone.
 - **Standards:** the work maps to social-emotional learning (CASEL and California's Transformative SEL), California computer science standards for grades 6 to 8, speaking and listening, and the career pathways it feeds. The details are below.
 
-The [full plan](/build-lab/) has the complete unit sequence, the rules I announce, the setup for the server, and the materials I use in class.
+The [full plan](https://luanti-classroom.porttack.com/plan/) has the complete unit sequence, the rules I announce, the setup for the server, and the materials I use in class.
