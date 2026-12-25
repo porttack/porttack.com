@@ -24,6 +24,8 @@
 --   classroom_ocean_depth      how deep the water is in the ocean area (default 24)
 --   classroom_max_computer     the highest computer number, which sizes the creative
 --                              area (default 36)
+--   classroom_play_radius      how far from the middle of their class's survival or pvp
+--                              world a student can walk (default 300; 0 = no edge)
 -- The survival area is centred on x 4000, z 0 and the pvp area on x 8000, z 0, each
 -- reaching 1000 blocks in every direction. The museum is at x 11900 to 12800, and the ocean at x 15040 to 15660.
 
@@ -77,6 +79,24 @@ return function(C)
 	-- True if z is inside the given class's own copy of survival or pvp.
 	function C.in_class_slice(z, class)
 		return math.abs(z - C.class_z(class)) <= 1000
+	end
+
+	-- Students in survival and pvp stay within PLAY_RADIUS blocks of the middle of their
+	-- class's copy. The server only has to make map where students can walk, and
+	-- /pregen makes all of it ahead of time. A student who reaches the edge is put back
+	-- where they were standing a moment ago. Staff are never held.
+	-- classroom_play_radius = 0 turns the edge off.
+	C.PLAY_RADIUS = tonumber(core.settings:get("classroom_play_radius")) or 300
+	function C.play_centre(area, class)
+		local b = boxes[area]
+		return math.floor((b.x1 + b.x2) / 2), C.class_z(class)
+	end
+	function C.outside_play_area(area, pos, class)
+		if C.PLAY_RADIUS <= 0 then
+			return false
+		end
+		local cx, cz = C.play_centre(area, class)
+		return math.abs(pos.x - cx) > C.PLAY_RADIUS or math.abs(pos.z - cz) > C.PLAY_RADIUS
 	end
 
 	-- What each area allows.
@@ -288,6 +308,8 @@ return function(C)
 
 	-- Check where every player is, twice a second.
 	local timer = 0
+	local last_inside = {} -- student -> the last spot they stood inside the edge
+	local edge_told = {}
 	core.register_globalstep(function(dt)
 		timer = timer + dt
 		if timer < 0.5 then
@@ -305,9 +327,27 @@ return function(C)
 			elseif (r == "survival" or r == "pvp") and not C.is_staff(name)
 					and not C.in_class_slice(player:get_pos().z, C.class_of(name)) then
 				go_home(player, "That is another class's world. Use the portal to go to yours.")
+			elseif (r == "survival" or r == "pvp") and not C.is_staff(name)
+					and C.outside_play_area(r, player:get_pos(), C.class_of(name)) then
+				local back = last_inside[name]
+				if back then
+					player:set_pos(back)
+					player:set_velocity(vector.new(0, 0, 0))
+				else
+					go_home(player, "You were past the edge of this world. Use the portal to come back.")
+				end
+				local now = core.get_us_time()
+				if not edge_told[name] or now - edge_told[name] > 5000000 then
+					edge_told[name] = now
+					core.chat_send_player(name, core.colorize("#ffdd55",
+						"That is the edge of this world. Turn around."))
+				end
 			elseif not state[name] or state[name].region ~= r then
 				-- Staff are switched too, so a teacher sees what a student sees.
 				enter(player, r)
+			end
+			if (r == "survival" or r == "pvp") and not C.outside_play_area(r, player:get_pos(), C.class_of(name)) then
+				last_inside[name] = player:get_pos()
 			end
 		end
 	end)
@@ -336,6 +376,8 @@ return function(C)
 
 	core.register_on_leaveplayer(function(player)
 		state[player:get_player_name()] = nil
+		last_inside[player:get_player_name()] = nil
+		edge_told[player:get_player_name()] = nil
 	end)
 
 	-- /hub: go back to the neutral ground from anywhere.

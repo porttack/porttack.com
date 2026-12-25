@@ -209,6 +209,14 @@ echo hello | nc -u -w1 SERVER-IP 30001
 /where
 /killmobs
 /killmobs survival
+/mobs
+/mobs off
+/mobs on
+/mobs near
+/pregen status
+/pregen all
+/pregen survival 1
+/pregen stop
 /roster list
 /roster add MariaC 12 c3
 /roster class 3 MariaC AnnaL

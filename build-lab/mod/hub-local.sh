@@ -92,7 +92,7 @@ load_mod_classroom = true
 EOF
 fi
 mkdir -p "$world/worldmods/classroom"
-for f in init.lua activity.lua roster.lua plots.lua spots.lua viewing.lua areas.lua portals.lua ocean.lua limits.lua mod.conf; do
+for f in init.lua activity.lua roster.lua plots.lua spots.lua viewing.lua areas.lua portals.lua ocean.lua pregen.lua mobs.lua limits.lua mod.conf; do
   curl -fsSL -o "$world/worldmods/classroom/$f" "$base/classroom/$f" || { echo "Could not download $f from $base."; exit 1; }
 done
 echo "Installed the classroom mod."
@@ -124,10 +124,10 @@ mobs_spawn = true
 only_peaceful_mobs = true
 mobs_griefing = false
 mcl_explosions_griefing = false
-mcl_mob_cap_total = 300
+mcl_mob_cap_total = 100
 mcl_mob_cap_hostile = 10
 mcl_mob_cap_non_hostile = 30
-mcl_mob_cap_player = 20
+mcl_mob_cap_player = 10
 
 max_block_send_distance = 8
 max_block_generate_distance = 6

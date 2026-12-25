@@ -158,6 +158,10 @@ These all go in `data/main-config/minetest.conf` (or `data2/...`), and need a re
 | `classroom_ocean_depth` | 24 | How deep the water is in the ocean area of a hub world. |
 | `classroom_ocean_wildlife` | 10 | Fish and squid to keep near each student in the ocean area. 0 turns them off. |
 | `classroom_max_computer` | 36 | The highest computer number, which sizes the creative area in a hub world. |
+| `classroom_play_radius` | 300 | How far from the middle of their class's survival or PvP world a student can walk, in blocks. 0 means no edge. Run `/pregen all` after changing it. |
+| `classroom_pregen_on_start` | false | Run `/pregen all` about 20 seconds after the server starts. For a run with no console: set it, start the server, then remove it. |
+| `classroom_lag_watch` | true | The lag watcher: when the server lags and there are hostile mobs, it removes them and turns spawning off until it recovers. `false` turns it off. |
+| `classroom_lag_high`, `classroom_lag_ok`, `classroom_lag_min_players` | 0.4, 0.15, 4 | Seconds of lag that trip the watcher, seconds that count as recovered, and the fewest players online for it to act. |
 | `classroom_plots` | true | Set to `false` to switch plots off, for a world where students need to dig anywhere, such as a [survival world](/build-lab/survival-world/). The roster, the lock and the other tools still work. |
 | `classroom_item_mode` | `allowlist` | `allowlist`: students can use only the allowed items. `blocklist`: everything works except the never-allowed list (for survival). `off`: no item rules. |
 | `classroom_allowed_items` | `group:building_block` | What counts as allowed in allowlist mode. Item names and `group:` entries, separated by commas. Add `group:deco_block` for decorations. |

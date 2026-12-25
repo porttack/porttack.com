@@ -236,6 +236,9 @@ return function(C)
 		attempt = attempt or 1
 		local cx, cz, half = area_centre(area, class)
 		local spread = math.min(half - 30, 800)
+		if (area == "survival" or area == "pvp") and C.PLAY_RADIUS > 0 then
+			spread = math.min(spread, C.PLAY_RADIUS - 40) -- land well inside the edge
+		end
 		local x = cx + math.random(-spread, spread)
 		local z = cz + math.random(-spread, spread)
 		core.emerge_area({ x = x - 10, y = -40, z = z - 10 }, { x = x + 10, y = 330, z = z + 10 },
