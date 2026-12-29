@@ -80,7 +80,7 @@ What I'm after is bigger than blocks. My students need practice working with peo
 
 ## Try it
 
-Luanti Lab is free. The [Luanti Lab site](https://luanti-classroom.porttack.com/) has what you need to run it yourself:
+Luanti Lab is free. The [Luanti Classroom site](https://luanti-classroom.porttack.com/) has what you need to run it yourself:
 
 - [Play the teacher demo](https://porttack.github.io/luanti-demo/) in a browser, with nothing to install.
 - [Set it up](https://luanti-classroom.porttack.com/#where-to-start) on your own Mac or on a server with Docker.
