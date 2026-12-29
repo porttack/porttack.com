@@ -70,7 +70,7 @@ Students log in to our own server with a first name, a last initial and a passwo
 
 ## Why bother with a game
 
-What I'm after is bigger than blocks. My students need practice working with people they didn't choose, and there's no worksheet for it. Middle schoolers will do a hard collaborative task inside a game that they'd refuse on paper. They need to practice explaining an idea precisely enough that someone else can build it, disagreeing without making it personal, taking a critique without shutting down, and doing their part when nobody's watching.
+I still don't know if any of this is going to work. It can simply be a reward. It can also be more: a way to practice working with people you didn't pick, or a way into coding through add-ons. I have a lot of [lesson ideas](https://luanti-classroom.porttack.com/lessons/), and people have been teaching with Minecraft for years, so there is plenty to borrow. I hope something sticks.
 
 {% include builds-slideshow.html %}
 
