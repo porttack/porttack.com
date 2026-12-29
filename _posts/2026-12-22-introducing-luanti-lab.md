@@ -29,11 +29,11 @@ Then they wanted survival. I listened and learned from them. But then a few kids
 
 For one day in December, we loaded Luanti on the computers in the classroom next door. Fun.
 
+## Five worlds in one
+
 I created multiple worlds for the different modes different students wanted. That was a hassle. Why couldn't I just have one world with multiple modes within it?
 
 So I built that. I call it [Luanti Lab](https://luanti-classroom.porttack.com/). <a class="lab-button" href="https://porttack.github.io/luanti-demo/">Demo</a>
-
-## Five worlds in one
 
 ![The hub: five portals in a row, labelled creative, ocean, survival, survival with PvP and museum](/assets/img/build-lab-hub.jpg)
 
