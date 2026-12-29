@@ -1,0 +1,155 @@
+<!-- A little block character that runs along the edges of the screen now and then.
+     Decoration only. Drawn for this site. Off for readers who ask for reduced motion, and in print. -->
+<div id="bw" aria-hidden="true" title="Click to send me away">
+  <div class="bw-model"></div>
+</div>
+<style>
+  #bw { position: fixed; left: 0; top: 0; width: 48px; height: 96px; z-index: 50; cursor: pointer; visibility: hidden; }
+  /* turned part way toward the reader, so two sides of every box show */
+  #bw .bw-model { position: absolute; left: 24px; top: 0; transform-style: preserve-3d; transform: rotateX(-8deg) rotateY(58deg); }
+  #bw .bw-part, #bw .bw-box { position: absolute; left: 0; top: 0; transform-style: preserve-3d; }
+  #bw .bw-face { position: absolute; image-rendering: pixelated; backface-visibility: hidden; background-size: 100% 100%; }
+  @media print, (prefers-reduced-motion: reduce) { #bw { display: none; } }
+</style>
+<script>
+(function () {
+  var el = document.getElementById('bw');
+  if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var W = 48, H = 96, TICK = 130, gone = false, timer, bag = [];
+  var rand = function (a, b) { return a + Math.random() * (b - a); };
+  // limbs jump between four poses, as in a game, and never glide
+  var POSES = [45, 0, -45, 0];
+  var U = 3;                                   // screen pixels to one skin pixel
+  var SKIN = '#c98d66', HAIR = '#4a2c17', HAT = '#f2c230', SHIRT = '#3f8f4a', PANTS = '#39406e', SHOE = '#4a4a4a';
+  // the colour of one pixel on one face of each box
+  var paint = {
+    head: function (f, c, r) {
+      if (f === 'top' || r < 2) return HAT;
+      if (f === 'back') return r < 7 ? HAIR : SKIN;
+      if (f === 'left' || f === 'right') {
+        var fromBack = f === 'right' ? 7 - c : c;
+        return r < 3 || fromBack < (r < 6 ? 4 : 2) ? HAIR : SKIN;
+      }
+      if (r === 2) return HAIR;
+      if (r === 4 && (c === 1 || c === 6)) return '#ffffff';
+      if (r === 4 && (c === 2 || c === 5)) return '#3a5fc8';
+      if (r === 6 && c > 1 && c < 6) return '#7a4632';
+      return SKIN;
+    },
+    body: function (f, c, r) { return r === 11 ? SHOE : SHIRT; },
+    arm: function (f, c, r) { return f === 'top' || (f !== 'bottom' && r < 4) ? SHIRT : SKIN; },
+    leg: function (f, c, r) { return r > 9 ? SHOE : PANTS; }
+  };
+  var LIGHT = { front: 1, back: 0.8, right: 0.72, left: 0.72, top: 1.12, bottom: 0.55 };
+
+  function face(kind, name, fw, fh, turn, depth) {
+    var cv = document.createElement('canvas'); cv.width = fw; cv.height = fh;
+    var g = cv.getContext('2d');
+    for (var r = 0; r < fh; r++) for (var c = 0; c < fw; c++) {
+      var hex = paint[kind](name, c, r), k = LIGHT[name] * (0.92 + ((c * 7 + r * 13) % 5) * 0.035);
+      g.fillStyle = 'rgb(' + [1, 3, 5].map(function (i) {
+        return Math.min(255, Math.round(parseInt(hex.substr(i, 2), 16) * k));
+      }).join(',') + ')';
+      g.fillRect(c, r, 1, 1);
+    }
+    var d = document.createElement('div');
+    d.className = 'bw-face';
+    d.style.cssText = 'width:' + fw * U + 'px;height:' + fh * U + 'px;left:' + (-fw * U / 2) + 'px;top:' + (-fh * U / 2) +
+      'px;transform:' + turn + ' translateZ(' + depth * U / 2 + 'px);background-image:url(' + cv.toDataURL() + ')';
+    return d;
+  }
+
+  // a box w by h by d, hung from a pivot at (x, y); "drop" is from the pivot to its middle
+  function part(kind, w, h, d, x, y, drop) {
+    var p = document.createElement('div'), box = document.createElement('div');
+    p.className = 'bw-part'; box.className = 'bw-box';
+    box.style.transform = 'translateY(' + drop * U + 'px)';
+    [face(kind, 'front', w, h, '', d), face(kind, 'back', w, h, 'rotateY(180deg)', d),
+     face(kind, 'right', d, h, 'rotateY(90deg)', w), face(kind, 'left', d, h, 'rotateY(-90deg)', w),
+     face(kind, 'top', w, d, 'rotateX(90deg)', h), face(kind, 'bottom', w, d, 'rotateX(-90deg)', h)
+    ].forEach(function (f) { box.appendChild(f); });
+    p.appendChild(box);
+    el.querySelector('.bw-model').appendChild(p);
+    return function (angle) {
+      p.style.transform = 'translate3d(' + x * U + 'px,' + y * U + 'px,0) rotateX(' + angle + 'deg)';
+    };
+  }
+
+  // the sizes of the game's own character: head 8x8x8, body 8x12x4, arms and legs 4x12x4
+  part('head', 8, 8, 8, 0, 4, 0)(0);
+  part('body', 8, 12, 4, 0, 14, 0)(0);
+  var swing = [part('leg', 4, 12, 4, -2, 20, 6), part('leg', 4, 12, 4, 2, 20, 6),
+               part('arm', 4, 12, 4, -6, 10, 4), part('arm', 4, 12, 4, 6, 10, 4)];
+  function pose(a) {
+    [a, -a, -a, a].forEach(function (angle, i) { swing[i](angle); });
+  }
+  pose(0);
+
+  // How much empty space there is beside the text.
+  function gutter() {
+    var box = document.querySelector('.page-content .wrapper') || document.querySelector('.wrapper');
+    if (!box) return 0;
+    return box.getBoundingClientRect().left + parseFloat(getComputedStyle(box).paddingLeft);
+  }
+
+  // Each edge gets a turn before any edge gets a second one.
+  function nextEdge() {
+    if (!bag.length) bag = ['bottom', 'right', 'left'].sort(function () { return Math.random() - 0.5; }).concat([]);
+    var where = bag.pop();
+    return where !== 'bottom' && gutter() < H * 0.55 ? 'bottom' : where;
+  }
+
+  // Feet on an edge: the element turns about its centre. He shrinks to fit a narrow margin.
+  function place(where, along, forward, size) {
+    var w = document.documentElement.clientWidth, h = window.innerHeight, flip = forward ? 1 : -1, x, y, turn;
+    var inset = (H * size - H) / 2;               // keeps the feet on the edge when smaller
+    if (where === 'bottom') { x = along; y = h - H - inset; turn = 0; }
+    else if (where === 'left') { x = (H - W) / 2 + inset; y = along; turn = 90; }
+    else { x = w - W - (H - W) / 2 - inset; y = along; turn = -90; flip = -flip; }
+    return 'translate(' + x + 'px,' + y + 'px) rotate(' + turn + 'deg) scale(' + flip * size + ',' + size + ')';
+  }
+
+  function walk(where, from, to, forward, step, done) {
+    var size = where === 'bottom' ? 1 : Math.min(1, gutter() / H);
+    var at = from, n = 0, dir = to > from ? 1 : -1;
+    el.style.visibility = 'visible';
+    (function tick() {
+      if (gone) return;
+      el.style.transform = place(where, at, forward, size);
+      pose(POSES[n++ % 4]);
+      if ((to - at) * dir <= 0) return done();
+      at += dir * step;
+      timer = setTimeout(tick, TICK);
+    })();
+  }
+
+  function run() {
+    var where = nextEdge();
+    var end = (where === 'bottom' ? document.documentElement.clientWidth : window.innerHeight) + H;
+    var forward = Math.random() < 0.5;
+    var from = forward ? -H : end, to = forward ? end : -H;
+    var step = rand(16, 26);
+    // sometimes he stops part way, stands a moment, and runs back
+    var back = Math.random() < 0.3;
+    if (back) to = from + (to - from) * rand(0.25, 0.7);
+    walk(where, from, to, forward, step, function () {
+      if (!back) return rest();
+      pose(0);
+      timer = setTimeout(function () { walk(where, to, from, !forward, step * 1.3, rest); }, rand(700, 2000));
+    });
+  }
+
+  function rest() {
+    el.style.visibility = 'hidden';
+    timer = setTimeout(run, rand(1500, 6000));
+  }
+
+  el.addEventListener('click', function () {
+    gone = true;
+    clearTimeout(timer);
+    el.remove();
+  });
+  bag = ['bottom', 'right', 'left'];             // left first, then right, then the bottom
+  timer = setTimeout(run, 1200);
+})();
+</script>
