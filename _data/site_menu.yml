@@ -1,0 +1,19 @@
+# The other porttack.com sites, shown in the header's hamburger menu
+# (_includes/header.html). Order here is the order they render in. This site's
+# own pages are not listed here; they come from header_pages in _config.yml.
+- title: CompSci @ Porttack
+  url: https://learn.porttack.com/
+- title: ROV Curriculum
+  url: https://rov.porttack.com/
+- title: ROV Pool simulator
+  url: https://rovsim.porttack.com/
+- title: SLV ROV
+  url: https://slvrov.porttack.com/
+- title: Working in Python
+  url: https://python.porttack.com/
+- title: 3D Tools
+  url: https://3d.porttack.com/
+- title: Luanti Classroom
+  url: https://luanti-classroom.porttack.com/
+- title: SLV Rotary
+  url: https://rotary.porttack.com/

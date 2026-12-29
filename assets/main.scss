@@ -64,3 +64,31 @@
     text-decoration: none;
   }
 }
+
+// Header: this site's pages inline, other porttack.com sites in a hamburger.
+// Same idea as the menu on rov.porttack.com.
+.site-menu {
+  float: right;
+  position: relative;
+  line-height: $base-line-height * $base-font-size * 2.25;
+
+  .site-menu-inline .page-link { margin-right: 20px; }
+  .site-menu-trigger { position: absolute; opacity: 0; pointer-events: none; }
+  .site-menu-icon { position: relative; z-index: 2; display: inline-block; font-size: 1.3em; line-height: 1; padding: 0.2em 0.4em; border-radius: 4px; color: $grey-color-dark; cursor: pointer; user-select: none; &:hover { background: $grey-color-light; } }
+  .site-menu-trigger:focus-visible ~ .site-menu-icon { outline: 2px solid $grey-color-dark; }
+  .site-menu-backdrop { display: none; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1; }
+  .site-menu-panel { display: none; position: absolute; top: 100%; right: 0; margin-top: -0.6em; z-index: 2; line-height: $base-line-height; text-align: left; background: $background-color; border: 1px solid $grey-color-light; border-radius: 4px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); max-height: calc(100vh - 4rem); overflow-y: auto;
+    a { display: block; padding: 0.5em 1em; color: $text-color; text-decoration: none; white-space: nowrap; &:hover { background: $grey-color-light; } }
+    a.site-menu-external::after { content: " \2197"; color: $grey-color; }
+  }
+  .site-menu-pages { display: none; border-bottom: 1px solid $grey-color-light; }
+  .site-menu-trigger:checked ~ .site-menu-backdrop,
+  .site-menu-trigger:checked ~ .site-menu-panel { display: block; }
+
+  @include media-query($on-palm) {
+    .site-menu-inline { display: none; }
+    .site-menu-pages { display: block; }
+  }
+}
+
+@media print { .site-menu { display: none; } }
