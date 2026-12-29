@@ -1,0 +1,67 @@
+<!-- Reader comments. For now, a link that emails Eric, in the row of
+     links under a lesson-plan post (_layouts/post.html). Setting comment_form_url in _config.yml
+     swaps the link for the form (see _appscript/TODO.md). A comment shows here only after he
+     adds it to _data/comments/SLUG.yml, as a list of name, date and text. -->
+<section class="comments">
+  {%- assign approved = site.data.comments[page.slug] -%}
+  {%- if approved %}
+  <h2>Comments</h2>
+  {%- for c in approved %}
+  <div class="comment">
+    <p><strong>{{ c.name | escape }}</strong> · {{ c.date | date: "%b %-d, %Y" }}</p>
+    <p>{{ c.text | escape | newline_to_br }}</p>
+  </div>
+  {%- endfor %}
+  {%- endif %}
+  {%- if site.comment_form_url %}
+  <details>
+    <summary>Leave a comment</summary>
+    <form id="comment-form" data-url="{{ site.comment_form_url }}">
+      <p>This comes to me by email. It is not posted unless I choose to post it, with your name.</p>
+      <label>Name<input name="name" maxlength="60" required autocomplete="name"></label>
+      <label>Email, if you want a reply (never posted)<input name="email" type="email" maxlength="100" autocomplete="email"></label>
+      <label>Comment<textarea name="comment" rows="5" maxlength="3000" required></textarea></label>
+      <input class="comment-trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <input type="hidden" name="slug" value="{{ page.slug }}">
+      <input type="hidden" name="page" value="{{ page.url }}">
+      <button type="submit">Send</button>
+      <p role="status"></p>
+    </form>
+  </details>
+  {%- elsif page.categories contains "lesson-plans" or page.lesson_category %}
+  {%- else %}
+  <p class="comment-mail"><a href="mailto:{{ site.email }}?subject={{ 'Comment: ' | append: page.title | url_encode | replace: '+', '%20' }}">Send me a comment by email</a></p>
+  {%- endif %}
+</section>
+<style>
+  .comments { margin-top: 1.5em; }
+  .comments summary { cursor: pointer; font-weight: 700; }
+  .comments label { display: block; margin-bottom: .6rem; }
+  .comments input, .comments textarea { display: block; width: 100%; box-sizing: border-box; font: inherit; padding: .3rem .5rem; }
+  .comments .comment-trap { position: absolute; left: -9999px; width: 1px; }
+  .comments button { font: inherit; padding: .25rem 1.2rem; cursor: pointer; }
+  @media print { .comments details, .comments .comment-mail { display: none; } }
+</style>
+<script>
+(function () {
+  var form = document.getElementById('comment-form');
+  if (!form) return;
+  var status = form.querySelector('[role="status"]'), button = form.querySelector('button');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var url = form.getAttribute('data-url');
+    if (!url) { status.textContent = 'Preview only: the form is not connected yet.'; return; }
+    button.disabled = true;
+    status.textContent = 'Sending…';
+    fetch(url, { method: 'POST', body: new URLSearchParams(new FormData(form)) })
+      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        if (!r.ok) throw new Error('refused');
+        form.reset();
+        status.textContent = 'Sent. Thank you.';
+      })
+      .catch(function () { status.textContent = 'That did not send. Please try again.'; })
+      .then(function () { button.disabled = false; });
+  });
+})();
+</script>

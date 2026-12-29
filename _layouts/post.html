@@ -3,6 +3,10 @@ layout: default
 ---
 <article class="post h-entry" itemscope itemtype="http://schema.org/BlogPosting">
 
+  {%- if page.categories contains "lesson-plans" or page.comments == true -%}
+    {%- include comments.html -%}
+  {%- endif -%}
+
   {%- if page.categories contains "public-comment" -%}
     <p style="margin-bottom: 1em;"><a href="/blog/public-comment/">← All Public Comments</a></p>
   {%- endif -%}
@@ -51,14 +55,21 @@ What should change, and why?
     {%- endcapture -%}
     <p class="suggest-links">
       <a href="https://github.com/{{ repo }}/edit/main/{{ page.path }}">Suggest an edit</a>
+      <span class="sep" aria-hidden="true">|</span>
       <a href="https://github.com/{{ repo }}/issues/new?title={{ '[Lesson Plan] ' | append: page.title | url_encode }}&amp;body={{ issue_body | strip | append: '
 
 ' | url_encode }}">Request a change or fix</a>
+      {%- unless site.comment_form_url %}
+      <span class="sep" aria-hidden="true">|</span>
+      <a href="mailto:{{ site.email }}?subject={{ 'Comment: ' | append: page.title | url_encode | replace: '+', '%20' }}">Send me a comment</a>
+      {%- endunless %}
+      <span class="sep" aria-hidden="true">|</span>
       <a class="history-link" href="https://github.com/{{ repo }}/commits/main/{{ page.path }}">History</a>
     </p>
     <style>
       .suggest-links{font-size:90%;margin-top:1.5em;}
-      .suggest-links a{margin-right:1.2em;}
+      .suggest-links a{white-space:nowrap;}
+      .suggest-links .sep{margin:0 .6em;color:#999;}
       @media print{.suggest-links{display:none;}}
     </style>
   {%- endif -%}

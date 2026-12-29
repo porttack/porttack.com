@@ -29,11 +29,11 @@ Then they wanted survival. I listened and learned from them. But then a few kids
 
 For one day in December, we loaded Luanti on the computers in the classroom next door. Fun.
 
-## Five worlds in one
-
 I created multiple worlds for the different modes different students wanted. That was a hassle. Why couldn't I just have one world with multiple modes within it?
 
 So I built that. I call it [Luanti Lab](https://luanti-classroom.porttack.com/). <a class="lab-button" href="https://porttack.github.io/luanti-demo/">Demo</a>
+
+## Five worlds in one
 
 ![The hub: five portals in a row, labelled creative, ocean, survival, survival with PvP and museum](/assets/img/build-lab-hub.jpg)
 
@@ -72,9 +72,9 @@ Students log in to our own server with a first name, a last initial and a passwo
 
 I still don't know if any of this is going to work. It can simply be a reward. It can also be more: a way to practice working with people you didn't pick, or a way into coding through add-ons. I have a lot of [lesson ideas](https://luanti-classroom.porttack.com/lessons/), and people have been teaching with Minecraft for years, so there is plenty to borrow. I hope something sticks.
 
-{% include builds-slideshow.html %}
+<p style="text-align:right; margin-bottom:.4rem;"><em>Places our students built in during the first two weeks.</em></p>
 
-*Places our students built in during the first two weeks.*
+{% include builds-slideshow.html %}
 
 <div class="lab-try" markdown="1">
 
