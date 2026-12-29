@@ -1,0 +1,53 @@
+<!-- Places students built in, one at a time, with back and next buttons and swiping.
+     Advances by itself until the reader touches a button. Without scripts, every picture shows. -->
+<div id="shows" class="shows">
+  <img src="/assets/img/luanti-lab-build-1.jpg" alt="A three story tower in a meadow full of flowers">
+  <img src="/assets/img/luanti-lab-build-2.jpg" alt="A volcano with a gold cross on top">
+  <img src="/assets/img/luanti-lab-build-3.jpg" alt="A round stone structure with steps, beside a lake">
+  <img src="/assets/img/luanti-lab-build-4.jpg" alt="A wooden house on a ridge above the sea">
+  <img src="/assets/img/luanti-lab-build-5.jpg" alt="A log cabin on a flat grass field">
+  <p class="shows-bar" hidden>
+    <button type="button" data-step="-1">&#9664; Back</button>
+    <span aria-live="polite"></span>
+    <button type="button" data-step="1">Next &#9654;</button>
+  </p>
+</div>
+<style>
+  .shows img { display: block; width: 100%; height: auto; border-radius: 4px; margin-bottom: .5rem; }
+  .shows-bar { display: flex; align-items: center; justify-content: center; gap: 1rem; margin: 0 0 .5rem; }
+  .shows img[hidden], .shows-bar[hidden] { display: none; }   /* or "display" above would undo hiding */
+  .shows-bar button { font: inherit; font-weight: 700; color: #fff; background: #1b1f23; border: 3px solid #1b1f23; box-shadow: 4px 4px 0 rgba(0,0,0,.3); padding: .25rem 1rem; cursor: pointer; }
+</style>
+<script>
+(function () {
+  var box = document.getElementById('shows');
+  var shots = box.querySelectorAll('img'), bar = box.querySelector('.shows-bar'), count = bar.querySelector('span');
+  var at = 0, timer;
+  function show(n) {
+    at = (n + shots.length) % shots.length;
+    shots.forEach(function (img, i) { img.hidden = i !== at; });
+    count.textContent = (at + 1) + ' of ' + shots.length;
+  }
+  function step(by) {
+    clearInterval(timer);
+    count.setAttribute('aria-live', 'polite');
+    show(at + by);
+  }
+  bar.hidden = false;
+  show(0);
+  bar.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (b) step(+b.getAttribute('data-step'));
+  });
+  var startX = null;
+  box.addEventListener('touchstart', function (e) { startX = e.touches[0].clientX; }, { passive: true });
+  box.addEventListener('touchend', function (e) {
+    var dx = e.changedTouches[0].clientX - startX;
+    if (startX !== null && Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
+  }, { passive: true });
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    count.setAttribute('aria-live', 'off');       // no announcements while it turns by itself
+    timer = setInterval(function () { show(at + 1); }, 3500);
+  }
+})();
+</script>

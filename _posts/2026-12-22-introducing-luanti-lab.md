@@ -11,7 +11,7 @@ image: https://porttack.com/assets/img/luanti-lab-tower.jpg
 
 <img src="/assets/img/pixel-heart.svg" alt="A pixel heart" style="float:left; width:56px; margin:0.3em 1em 0.3em 0;">
 
-Kids love Minecraft. I don't play computer games, not even Minecraft. My own children played it. Even the teacher next door plays it. I never had the patience. But when my computer science unit petered out and some kids were struggling to engage, I decided to experiment. I created [Luanti Lab](https://luanti-classroom.porttack.com/). I could simply turn it off if I didn't like it.
+Kids love Minecraft. My own children played it, and the teacher next door plays it. I never had the patience for computer games. But when my computer science unit petered out and some kids were struggling to engage, I decided to experiment. I created [Luanti Lab](https://luanti-classroom.porttack.com/). If I didn't like it, I could simply turn it off.
 
 <div style="clear:both"></div>
 
@@ -25,7 +25,9 @@ And a few griefed and spun up mobs. (I'm still not sure what those are.) So I ad
 
 <img src="/assets/img/luanti-lab-mountain.jpg" alt="A tall wooden house built against a mountain" style="float:left; width:44%; min-width:150px; margin:0.3em 1.2em 1em 0; border-radius:4px;">
 
-Then they wanted survival. I talked to the teacher next door and some of the kids, and it seemed okay. But then a few kids attacked other kids. A student had to explain to me what PvP is. More controls went in.
+Then they wanted survival. I listened and learned from them. But then a few kids attacked other kids. A student had to explain to me what PvP is. More controls went in.
+
+For one day in December, we loaded Luanti on the computers in the classroom next door. Fun.
 
 I created multiple worlds for the different modes different students wanted. That was a hassle. Why couldn't I just have one world with multiple modes within it?
 
@@ -70,7 +72,7 @@ Students log in to our own server with a first name, a last initial and a passwo
 
 What I'm after is bigger than blocks. My students need practice working with people they didn't choose, and there's no worksheet for it. Middle schoolers will do a hard collaborative task inside a game that they'd refuse on paper. They need to practice explaining an idea precisely enough that someone else can build it, disagreeing without making it personal, taking a critique without shutting down, and doing their part when nobody's watching.
 
-<img src="/assets/img/luanti-lab-builds.gif" alt="Slideshow of places students built in: a tower, a volcano with a gold cross, a house on a mountain, a house by the sea and a log cabin" style="width:100%; border-radius:4px;">
+{% include builds-slideshow.html %}
 
 *Places our students built in during the first two weeks.*
 
@@ -98,7 +100,8 @@ There's more to learn next semester.
   .post h1, .post h2 { font-weight: 700; }
   /* borrowed from the Luanti Lab site: grass green, dirt brown and hard square shadows */
   .post-content h2 { clear: both; border-bottom: 4px solid #4f9d3a; padding-bottom: .2rem; }
-  .post-content a[href^="https://luanti-classroom.porttack.com"] { color: #356b27; font-weight: 600; text-decoration: underline; }
+  /* Luanti and Luanti Lab links in the story: the heavy weight the headings use */
+  .post-content a[href^="https://luanti-classroom.porttack.com"], .post-content a[href^="https://www.luanti.org"] { color: #356b27; font-weight: 700; font-size: 1.08em; text-decoration: underline; }
   .post-content a.lab-button { display: inline-block; font-weight: 700; color: #fff; background: #1b1f23; border: 3px solid #1b1f23; box-shadow: 5px 5px 0 rgba(0,0,0,.3); padding: .15rem .9rem; margin-left: .8rem; vertical-align: middle; text-decoration: none; }
   .post-content a.lab-button:hover, .post-content a.lab-button:focus-visible { color: #fff; text-decoration: underline; }
   .post-content .lab-two img { display: block; width: 100%; height: auto; border-radius: 4px; }
@@ -109,7 +112,7 @@ There's more to learn next semester.
   }
   .post-content .lab-try { clear: both; border: 3px solid #1b1f23; border-left: 10px solid #7a5233; box-shadow: 6px 6px 0 rgba(0,0,0,.3); background: #fbfaf6; color: #1b1f23; padding: .2rem 1.2rem .4rem; margin: 2rem 0 1.5rem; }
   .post-content .lab-try h2 { margin-top: .8rem; }
-  .post-content .lab-try a { color: #356b27; }
+  .post-content .lab-try a, .post-content .lab-try a[href] { color: #356b27; font-weight: 400; font-size: 1em; }
 </style>
 
 {% include blocky-walker.html %}
