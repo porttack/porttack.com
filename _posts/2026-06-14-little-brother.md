@@ -54,7 +54,7 @@ Students may not remember every networking concept or cryptographic technique fr
 
 ### How the novel fits the course
 
-*Little Brother* runs **alongside** any first through forth year high school CS course as a supplement, not a replacement for programming instruction. The novel carries the impacts and networking strands (privacy, surveillance, encryption, civil liberties, licensing) that a code editor isn't the right instrument for. The programming work lives elsewhere in the course; the novel supplies the **why**.
+*Little Brother* runs **alongside** any first through fourth year high school CS course as a supplement, not a replacement for programming instruction. The novel carries the impacts and networking strands (privacy, surveillance, encryption, civil liberties, licensing) that a code editor isn't the right instrument for. The programming work lives elsewhere in the course; the novel supplies the **why**.
 
 ### Reading order & scope and sequence
 
