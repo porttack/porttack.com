@@ -17,7 +17,7 @@ Kids love Minecraft. My own children played it, and the teacher next door plays 
 
 <!--more-->
 
-In the past, I've tried to get Minecraft and Minecraft Education working on my Macs, but I struggled with the application itself on newer Macs and always felt the classroom management piece lacked most of the features I wanted. Plus, I had to pay for licensing just for a pilot. Some research last summer pointed me at a free, open-source engine, [Luanti](https://www.luanti.org/) (formerly Minetest), with a Minecraft-style game on top (VoxeLibre). With the Luanti option constantly in the back of my mind, one night in early December, I set up a classroom server with a few controls.
+In the past, I've tried to get Minecraft and Minecraft Education working on my M-series Macs, but I struggled with the application itself and always felt the classroom management piece lacked most of the features I wanted. Plus, I had to pay for licensing just for a pilot. Some research last summer pointed me at a free, open-source engine, [Luanti](https://www.luanti.org/) (formerly Minetest), with a Minecraft-style game on top (VoxeLibre). With the Luanti option constantly in the back of my mind, one night in early December, I set up a classroom server with a few controls.
 
 Students loved it. The key thing at first was that they didn't complain that it wasn't Minecraft, or that it was some knockoff. They were in a space and environment they loved. They built things. They even collaborated.
 
@@ -37,13 +37,13 @@ So I built that. I call it [Luanti Lab](https://luanti-classroom.porttack.com/).
 
 ![The hub: five portals in a row, labelled creative, ocean, survival, survival with PvP and museum](/assets/img/build-lab-hub.jpg)
 
-*Students start in the hub and walk through a portal. Each place has its own rules.*
+*Students start in the "hub" and walk through a portal. Each place has its own rules.*
 
-- **Creative:** each student builds in their own plot on a flat grass floor.
-- **Ocean:** the same kind of plot, on the sea floor. I teach underwater robotics, so there's an ocean.
-- **Survival:** dig and build anywhere, and students can't hurt each other.
-- **Survival with PvP:** the same, except students can.
-- **Museum:** good builds, to walk around and look at. I wanted a way to preserve them.
+- **Creative:** Students get their own plots. They can invite and disinvite others for collaboration. Curriculum challenges can happen here. Teachers can preserve builds in the museum (below).
+- **Ocean:** Students also get "plots" here. Same idea as creative. I teach underwater robotics, so there's an ocean.
+- **Survival:** Students can dig and build anywhere. They can't hurt each other, but they have to earn their supplies.
+- **Survival with PvP:** This is the same as survival, but students are allowed to attack each other as they're used to in Minecraft.
+- **Museum:** This is where student builds are preserved.    
 
 What you're carrying in one place doesn't follow you into the next.
 
@@ -55,14 +55,14 @@ What you're carrying in one place doesn't follow you into the next.
 A panel beside the game lists my students and shows which world each one is in. From there a teacher can:
 
 - pause one student or the whole class
-- close a world, or keep one student to looking only in survival
+- close a world, or stop a student from interacting
 - decide who gets to play at all
 - send a message to everyone's screens
 - make teams, give out team roles and run capture the flag
 - turn the sound off
 - add a class list, or reset a forgotten password
 
-Students log in to our own server with a first name, a last initial and a password. There are no student email addresses, no outside accounts and no vendor.
+Students log in to our own server with user IDs I create and they set their own passwords. My students log in with first name last initial. Students cannot create their own accounts. There are no student email addresses, no outside accounts and no vendor.
 
 </div>
 <a href="/assets/img/luanti-lab-teacher.png" title="See it full size"><img src="/assets/img/luanti-lab-teacher.png" alt="The teacher dashboard: a list of students with made-up names, their teams and which area each is in"></a>
